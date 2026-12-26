@@ -570,11 +570,20 @@ Faraday's law, Eq.~\eqref{eq:faraday}, gives
   (\nabla\times\mathbf A),\qquad
   \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=0.
 \]
-By Stokes's theorem the quantity in parentheses has zero circulation
-around every closed path. Its line integral between two points therefore
-depends only on the endpoints. We define the difference in
-\emph{scalar potential} between a fixed reference point \(\mathbf r_0\)
-and \(\mathbf r\) by integrating at a single instant,
+At fixed \(t\), let \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\).
+Stokes' theorem states that
+\[
+  \oint_{\partial S}\mathbf F\cdot d\boldsymbol\ell
+  =\iint_S(\nabla\times\mathbf F)\cdot d\mathbf S.
+\]
+Here \(\nabla\times\mathbf F=0\) by Faraday's law, so both integrals
+vanish. Thus \(\mathbf F\) is conservative in our simply connected
+region. The \emph{gradient theorem} gives
+\[
+  \int_{\mathbf r_0}^{\mathbf r}\nabla\Phi\cdot d\boldsymbol\ell
+  =\Phi(\mathbf r,t)-\Phi(\mathbf r_0,t).
+\]
+We define the \emph{scalar potential} with the conventional minus sign,
 \[
   \Phi(\mathbf r,t)-\Phi(\mathbf r_0,t)
   =-\int_{\mathbf r_0}^{\mathbf r}

@@ -1,0 +1,10 @@
+CM 0.75 m vertical monopole over infinite perfect ground, 1 mm radius
+CM Base segment feed, 0.5 V peak. Compare with the 1 V dipole.
+CE
+GW 1 31 0.0 0.0 0.0 0.0 0.0 0.75 0.001
+GE 1
+GN 1
+EX 0 1 1 0 0.5 0.0
+FR 0 21 0 0 90.0 1.0
+RP 0 91 1 1000 0.0 0.0 1.0 0.0
+EN

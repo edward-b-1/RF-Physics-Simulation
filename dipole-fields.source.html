@@ -1,0 +1,196 @@
+<div id="wire-field-rf">
+  <style>
+    #wire-field-rf {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    #wire-field-rf canvas {display:block;width:100%;height:clamp(250px,46vw,336px)}
+    #wire-field-rf .rfkey {display:inline-flex;align-items:center;gap:6px}
+    #wire-field-rf .rfswatch {width:1em;height:1em;display:inline-grid;place-content:center;border-radius:50%;font-size:17px}
+    #wire-field-rf .rfreadout {display:flex;gap:10px 22px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  </style>
+  <div class="viz-row">
+    <button type="button" class="btn" id="rf-free" aria-pressed="true">Dipole</button>
+    <button type="button" class="btn" id="rf-ground" aria-pressed="false">Monopole + plane</button>
+  </div>
+  <div class="viz-row text-small">
+    <strong>Magnetic field</strong>
+    <span class="rfkey"><span class="rfswatch" style="color:var(--viz-series-1)">⊗</span>Into page</span>
+    <span class="rfkey"><span class="rfswatch" style="color:var(--viz-series-2)">⊙</span>Out of page</span>
+    <span class="text-muted">Compressed scale</span>
+  </div>
+  <canvas role="img" aria-label="Magnetic field through a vertical slice, with current arrows on the wire and charge signs near the tips."></canvas>
+  <div class="viz-controls">
+    <button type="button" class="btn" id="rf-play">Play</button>
+    <label class="form-label">Cycle phase <span class="tabular-nums" id="rf-deg"></span>
+      <input type="range" class="form-range" aria-label="Phase in degrees" min="0" max="360" step="1" value="45">
+    </label>
+  </div>
+  <div class="rfreadout text-small">
+    <span>Feed current <strong id="rf-amps"></strong></span>
+    <span>Upper arm charge <strong id="rf-charge"></strong></span>
+  </div>
+  <div class="sr-only" aria-live="polite" id="rf-status"></div>
+</div>
+<script>
+(() => {
+  const parent = document.getElementById('wire-field-rf');
+  const el = sel => parent.querySelector(sel);
+  const paper = el('canvas'), ctx = paper.getContext('2d');
+  const raster = document.createElement('canvas'), g = raster.getContext('2d');
+  const slider = el('input'), toggle = el('#rf-play');
+  const free = el('#rf-free'), plane = el('#rf-ground');
+  const tau = 2*Math.PI;
+  let mono=false, phase=45, running=false, last=0, raf=0;
+  let w,h,ox,oy,wave,real,imag,pixels,palette,fg,bg,sub;
+  const probe=document.createElement('span');
+  probe.hidden=true;
+  parent.append(probe);
+  function color(css) {
+    g.fillStyle=css;
+    g.fillRect(0,0,1,1);
+    return g.getImageData(0,0,1,1).data;
+  }
+  function theme(){
+    const [base,front,mild,c1,c2] = ['--background','--foreground','--muted-foreground','--viz-series-1','--viz-series-2'].map(k=>{
+      probe.style.color='var('+k+')';
+      return getComputedStyle(probe).color;
+    });
+    bg=base; fg=front; sub=mild;
+    const back=color(bg),pos=color(c1),neg=color(c2);
+    palette=new Uint32Array(2049);
+    const bytes=new Uint8ClampedArray(palette.buffer);
+    for(let i=0;i<=2048;i++){
+      const v=(i-1024)/64, weight=.94*Math.abs(v)/(.36+Math.abs(v));
+      const hue=v>0?pos:neg;
+      for(let b=0;b<3;b++) bytes[4*i+b]=back[b]+(hue[b]-back[b])*weight;
+      bytes[4*i+3]=255;
+    }
+  }
+  function resize(){
+    w=paper.clientWidth; h=paper.clientHeight;
+    if(!w || !h) return;
+    const d=Math.min(2,window.devicePixelRatio||1);
+    paper.width=Math.round(w*d); paper.height=Math.round(h*d);
+    ctx.setTransform(d,0,0,d,0,0);
+    raster.width=w; raster.height=h;
+    ox=w/2; oy=h/2; wave=Math.min(w*.366,h*.58);
+    real=new Float32Array(w*h); imag=new Float32Array(w*h);
+    pixels=g.createImageData(w,h);
+    // Half-wave line current. Positive x is to the right. Positive H points into the page.
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const u=(x+.5-ox)/wave, v=(oy-y-.5)/wave;
+      if(Math.abs(u)<1e-6) continue;
+      const a=tau*Math.hypot(u,v-.25), b=tau*Math.hypot(u,v+.25);
+      real[y*w+x]=(Math.sin(a)+Math.sin(b))/(2*u);
+      imag[y*w+x]=(Math.cos(a)+Math.cos(b))/(2*u);
+    }
+    paint();
+  }
+  function line(x1,y1,x2,y2,col,width) {
+    ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();
+    ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+  function label(s,x,y,col=fg,size=12) {
+    ctx.fillStyle=col;ctx.font='500 '+size+'px system-ui, sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);
+  }
+  function disk(x,y,r,fill,edge) {
+    ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=fill;ctx.fill();
+    if(edge){ctx.lineWidth=1.5;ctx.strokeStyle=edge;ctx.stroke()}
+  }
+  function percent(v){return (Math.round(v*100)>0?'+':'')+Math.round(v*100)+'% of peak'}
+  function paint(){
+    if(!pixels) return;
+    if(!palette)theme();
+    const t=phase*tau/360, i=Math.cos(t), q=Math.sin(t);
+    const raw=new Uint32Array(pixels.data.buffer);
+    for(let n=0;n<raw.length;n++){
+      const index=Math.round(64*(real[n]*i-imag[n]*q));
+      raw[n]=palette[1024+Math.min(1024,Math.max(-1024,index))];
+    }
+    g.putImageData(pixels,0,0);ctx.drawImage(raster,0,0);
+    const arm=wave/4;
+    ctx.lineCap='round';
+    if(mono){
+      ctx.fillStyle=bg;ctx.fillRect(0,oy,w,h-oy);
+      ctx.globalAlpha=.2;
+      for(let x=-10;x<w;x+=10) line(x,oy+8,x+8,oy,fg,1);
+      ctx.globalAlpha=1;
+      line(0,oy,w,oy,fg,2);
+      label('Perfect conductor',ox,oy+30);
+      label('No field below plane',ox,oy+51,sub);
+    }
+    for(const sign of mono?[1]:[1,-1]){
+      const tip=oy-sign*arm;
+      line(ox,oy,ox,tip,bg,8);
+      line(ox,oy,ox,tip,fg,4);
+      const y=oy-sign*(arm+15);
+      disk(ox,y,11,bg,null);
+      ctx.globalAlpha=Math.sqrt(Math.abs(q));
+      label(sign*q>0?'+':'−',ox,y-1,fg,21);
+      ctx.globalAlpha=1;
+      const mid=oy-sign*(arm*.57), dx=ox+14;
+      const a=Math.max(7,.30*arm)*i;
+      if(Math.abs(i)>.04){
+        ctx.globalAlpha=Math.min(1,Math.abs(i)*2);
+        for(const [col,size] of [[bg,4.7],[fg,2.2]]){
+          line(dx,mid+a,dx,mid-a,col,size);
+          for(const side of [-1,1]) line(dx,mid-a,dx+side*4,mid-a+Math.sign(i)*5,col,size);
+        }
+        ctx.globalAlpha=1;
+      }
+    }
+    disk(ox,oy,9,bg,fg);
+    label('∿',ox,oy-1,fg,15);
+    const len=wave/3, y=h-16;
+    ctx.fillStyle=bg;ctx.globalAlpha=.9;ctx.fillRect(5,y-24,len+14,33);ctx.globalAlpha=1;
+    line(12,y,12+len,y,fg,1.4);
+    for(const x of [12,12+len]) line(x,y-3,x,y+3,fg,1.4);
+    label('1 m',12+len/2,y-12);
+    el('#rf-amps').textContent=percent(i);
+    el('#rf-charge').textContent=percent(q);
+    el('#rf-deg').textContent=Math.round(phase)+'°';
+    slider.value=String(Math.round(phase));
+  }
+  function save(){
+    const modelContent={antenna:mono?'monopole':'dipole',phaseDegrees:Math.round(phase)};
+    el('#rf-status').textContent=modelContent.antenna+', '+modelContent.phaseDegrees+' degrees, feed current '+percent(Math.cos(phase*tau/360));
+    window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{});
+  }
+  function setMode(v){
+    mono=v;
+    free.setAttribute('aria-pressed',String(!mono));plane.setAttribute('aria-pressed',String(mono));
+    paint();
+  }
+  function stop(){
+    running=false;cancelAnimationFrame(raf);toggle.textContent='Play';
+  }
+  function tick(now){
+    if(!running)return;
+    if(now-last>=32){
+      phase=(phase+Math.min(100,now-last)*.06)%360;last=now;paint();
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  toggle.onclick=()=>{
+    if(running){stop();save();return}
+    running=true;toggle.textContent='Pause';last=performance.now();raf=requestAnimationFrame(tick);
+  };
+  free.onclick=()=>{setMode(false);save()};
+  plane.onclick=()=>{setMode(true);save()};
+  slider.oninput=()=>{stop();phase=slider.valueAsNumber;paint()};
+  slider.onchange=save;
+  function restore(state){
+    const m=state?.modelContent;
+    if(!m)return;
+    const deg=m.phaseDegrees;
+    if(Number.isFinite(deg)&&deg>=0&&deg<=360)phase=deg;
+    setMode(m.antenna==='monopole');
+  }
+  restore(window.openai?.widgetState);
+  window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));
+  new ResizeObserver(resize).observe(paper);
+  function refresh(){palette=null;paint()}
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refresh);
+  resize();
+})();
+</script>

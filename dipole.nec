@@ -1,0 +1,9 @@
+CM 1.50 m vertical dipole in free space, 1 mm radius
+CM Center feed, 1 V peak. Sweep 90 to 110 MHz. Vertical pattern cut.
+CE
+GW 1 61 0.0 0.0 -0.75 0.0 0.0 0.75 0.001
+GE 0
+EX 0 1 31 0 1.0 0.0
+FR 0 21 0 0 90.0 1.0
+RP 0 181 1 1000 0.0 0.0 1.0 0.0
+EN

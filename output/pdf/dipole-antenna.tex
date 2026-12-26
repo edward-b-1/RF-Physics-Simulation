@@ -10,7 +10,7 @@
 \usetikzlibrary{arrows.meta}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
-\usepackage[hidelinks,pdftitle={The Dipole Antenna from First Principles}]{hyperref}
+\usepackage[hidelinks,pdftitle={From Electrodynamics to RF Engineering: The Dipole Antenna}]{hyperref}
 
 \definecolor{ink}{HTML}{172D3C}
 \definecolor{accent}{HTML}{096C72}
@@ -20,16 +20,18 @@
 \linespread{1.14}
 \titleformat{\section}{\sffamily\bfseries\Large}{\color{accent}\thesection}{0.65em}{}
 \titlespacing*{\section}{0pt}{15pt}{4pt}
+\titleformat{\subsection}{\sffamily\bfseries\large}{\color{accent}\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{2pt}
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\sffamily\small\color{muted}The Dipole Antenna from First Principles}
+\fancyfoot[L]{\sffamily\small\color{muted}From Electrodynamics to RF Engineering\quad\textcolor{accent}{The Dipole Antenna}}
 \fancyfoot[R]{\sffamily\small\color{accent}\thepage}
 
 \begin{document}
 \color{ink}
-{\fontsize{29}{34}\selectfont\bfseries From Electrodynamics to RF Engineering\\
- \color{accent}The Dipole Antenna\par}
+{\fontsize{20}{25}\selectfont\bfseries From Electrodynamics to RF Engineering\par}
+{\fontsize{29}{34}\selectfont\bfseries\color{accent}The Dipole Antenna\par}
 
 \section{Introduction}
 
@@ -43,7 +45,7 @@ We will see how power is transferred from a transmitting antenna element to
 emitted radiation, and connect this to the concept of radiation resistance
 in circuit theory.
 
-A Diople Antenna consists of two identical, thin, perfectly conducting rods aligned along
+Our dipole antenna consists of two identical, thin, perfectly conducting rods aligned along
 the same axis in free space. A sinusoidal voltage source drives the rods
 across an infinitesimal gap at the center. The total length of the dipole is~\(L\).
 
@@ -73,5 +75,396 @@ The half-wave dipole will serve as our main example. We will derive its
 radiation pattern and directivity, calculate its input impedance, and
 determine its resonant frequency. In doing so, we will see why a dipole
 whose length is exactly half a wavelength need not be resonant.
+
+\clearpage
+\section{The circuit and antenna}
+
+We connect the two vertical elements to the generator at the \emph{feed}.
+The upper terminal is marked \(+\) and the lower one \(-\). When \(v(t)>0\)
+the upper terminal is at the higher potential. Half a cycle later the
+polarity reverses. Positive current \(i(t)\) leaves the upper terminal
+and returns through the lower one.
+
+With a constant applied voltage the current eventually falls to zero.
+How can alternating current persist when both tips are open?
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+  % The source symbol is enlarged to show the two terminal connections.
+  \draw[ink,line width=2.5pt] (0,0.65) -- (0,1.82) (0,-0.65) -- (0,-1.82);
+  \draw[ink,line width=0.9pt] (0,0.65) -- (0,0.36) (0,-0.65) -- (0,-0.36);
+  \draw[accent,line width=1.1pt] (0,0) circle[radius=0.36];
+  \draw[accent,line width=0.9pt] (-0.23,0) sin (-0.115,0.105) cos (0,0)
+       sin (0.115,-0.105) cos (0.23,0);
+  \foreach \y in {0.65,-0.65} \fill[ink] (0,\y) circle[radius=1.65pt];
+  \node[accent] at (0.34,0.56) {\(+\)};
+  \node[accent] at (0.34,-0.56) {\(-\)};
+  \node[accent,right] at (0.43,0) {\(v(t)\)};
+  \draw[accent,->,line width=0.9pt] (-0.34,0.69) -- (-0.34,1.39)
+    node[midway,left] {\(i(t)\)};
+  \draw[accent,->,line width=0.9pt] (-0.34,-1.39) -- (-0.34,-0.69);
+  \node[muted,left] at (-0.15,1.81) {\(z=+L/2\)};
+  \node[muted,left] at (-0.15,-1.81) {\(z=-L/2\)};
+  % One period of the specified terminal voltage.
+  \begin{scope}[shift={(3,0)}]
+    \foreach \x in {1.55,3.1,4.65,6.2}
+      \draw[muted!38,densely dashed] (\x,-1.04) -- (\x,1.04);
+    \draw[muted,->] (-0.12,0) -- (6.72,0) node[right] {\(t\)};
+    \draw[muted,->] (0,-1.27) -- (0,1.43) node[above] {\(v(t)\)};
+    \node[left] at (0,1.04) {\(V_0\)};
+    \node[left] at (0,-1.04) {\(-V_0\)};
+    \draw[accent,thick,domain=0:6.2,samples=101] plot (\x,{1.04*cos(360*\x/6.2)});
+    \foreach \x/\y in {0/1.04,1.55/0,3.1/-1.04,4.65/0,6.2/1.04}
+      \fill[accent] (\x,\y) circle[radius=1.55pt];
+    \foreach \x/\lab in {0/0,1.55/{T/4},3.1/{T/2},4.65/{3T/4},6.2/T}
+      \node[below] at (\x,-1.20) {\(\lab\)};
+  \end{scope}
+\end{tikzpicture}
+
+{\small\color{muted}The arrows define positive current. The curve shows one cycle of the applied voltage.}
+\end{center}
+
+\subsection{What the generator controls}
+
+We model the generator as an ideal sinusoidal voltage source with peak
+voltage \(V_0\) and frequency \(f\) in hertz. Taking \(t=0\) at the positive
+peak, we write
+\begin{equation}
+  v(t)=V_0\cos(\omega t),\qquad \omega=2\pi f,\qquad T=\frac{1}{f}.
+\end{equation}
+At \(100\,\mathrm{MHz}\) the polarity reverses every \(5\,\mathrm{ns}\).
+A full cycle takes \(10\,\mathrm{ns}\).
+
+The ideal source has zero internal impedance. It fixes the voltage while
+the antenna determines the current's amplitude and phase. If their peaks
+occur at different times, current can flow when the voltage crosses zero.
+
+When the instantaneous power \(p(t)=v(t)i(t)\) is negative, the fields
+return energy to the generator. Over one cycle the stored energy returns
+to its initial value. With no heating, the net energy supplied is radiated.
+
+\subsection{The feed gap}
+
+The generator does work to separate charge. We represent its action across
+a gap of width \(g\) by a uniform driving force per unit charge \(v(t)/g\),
+measured upwards. Integrating across the gap gives the work per unit
+charge, \(v(t)\). In the \href{https://eceweb1.rutgers.edu/~orfanidi/ewa/ch24.pdf}{\emph{delta-gap} model}
+we shrink \(g\) to zero while keeping this voltage fixed. We omit the
+generator housing, feed cable and any other leads.
+
+\clearpage
+\subsection{The conductors and their surroundings}
+
+The two arms are stationary circular cylinders of length \(L/2\) on the
+\(z\)-axis, with the feed at \(z=0\). Their radius \(a\) is small compared
+with both \(L\) and the free-space wavelength \(\lambda=c/f\).
+We leave \(L/\lambda\) open so that we can vary the frequency.
+
+We treat the metal as a \emph{perfect electric conductor}. Charge can move
+without dissipating energy as heat. The electric field inside the metal is
+zero, and the total electric field immediately outside the metal has zero
+component parallel to its surface. A perpendicular field can exist there.
+Its strength depends on the local surface charge.
+
+The surrounding vacuum is unbounded, with permittivity \(\epsilon_0\),
+permeability \(\mu_0\) and wave speed \(c=1/\sqrt{\mu_0\epsilon_0}\).
+There is no ground plane or other scatterer. The generator is the only
+excitation and waves radiate outwards.
+
+We seek the periodic state after switch-on transients have passed.
+The dipole as a whole is electrically neutral and carries no static bias.
+
+\subsection{Charge and current along the wire}\label{sec:wire}
+
+The \emph{line charge density} \(q(z,t)\), in coulombs per metre, measures
+the excess charge per unit length, summed around the circumference.
+The \emph{current} \(I(z,t)\), in amperes, measures the rate at which
+charge crosses a section of the wire. We count current in the direction
+of increasing \(z\) as positive on both arms.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+  \fill[muted!12] (-5.7,-.32) rectangle (5.7,.32);
+  \fill[accent!16] (-1.85,-.32) rectangle (1.85,.32);
+  \foreach \x/\lab in {-1.85/{z},1.85/{z+\Delta z}}{
+    \draw[accent,thick] (\x,-.47) -- (\x,.47);
+    \node[below] at (\x,-.47) {\(\lab\)};
+  }
+  \node[accent] at (0,0) {Charge \(\Delta Q(t)\)};
+  \draw[ink,thick,->] (-5.3,0) -- (-2.25,0) node[midway,above=3mm] {\(I(z,t)\)};
+  \draw[ink,thick,->] (2.25,0) -- (5.3,0) node[midway,above=3mm] {\(I(z+\Delta z,t)\)};
+  \draw[muted,<->] (-1.85,.71) -- (1.85,.71) node[midway,above] {\(\Delta z\)};
+\end{tikzpicture}
+
+{\small\color{muted}A short section of one arm, drawn with increasing \(z\) to the right.}
+\end{center}
+
+At the feed the current is \(i(t)\). In the thin-wire model the axial
+current goes to zero at each open tip. Thus
+\begin{equation}\label{eq:wire-ends}
+  I(0^-,t)=I(0^+,t)=i(t),\qquad I(-L/2,t)=I(L/2,t)=0 .
+\end{equation}
+Here \(0^-\) and \(0^+\) denote the lower and upper sides of the gap.
+By symmetry the two arms carry equal currents at corresponding positions,
+while their excess charges have opposite signs.
+\begin{equation}\label{eq:wire-parity}
+  I(-z,t)=I(z,t),\qquad q(-z,t)=-q(z,t).
+\end{equation}
+Many current profiles satisfy these conditions. If we knew the current
+at every point, could we calculate the charge on each section?
+
+
+\clearpage
+\section{Maxwell's equations and conservation of charge}
+
+\subsection{The field equations}
+
+We describe the electric field by \(\mathbf E\) in volts per metre and
+the magnetic flux density by \(\mathbf B\) in teslas. Their sources are
+the volume charge density \(\rho\), in coulombs per cubic metre, and the
+current density \(\mathbf J\), in amperes per square metre. We will
+account for charge and current on the metal surface by integrating over
+a volume that includes the surface.
+
+Two spatial derivatives appear in Maxwell's equations. The
+\emph{divergence} \(\nabla\cdot\mathbf F\) measures the net outward flux
+of a field per unit volume in the limit of a small volume. The
+\emph{curl} \(\nabla\times\mathbf F\) describes local circulation.
+Its component normal to a small loop measures the circulation around
+that loop per unit area as the loop shrinks.
+
+\textbf{Gauss's laws.} Electric charge acts as a source or sink of electric
+flux. Magnetic flux through any closed surface sums to zero.
+\begin{align}
+  \nabla\cdot\mathbf E &= \rho/\epsilon_0 ,
+       \label{eq:gauss-e}\\
+  \nabla\cdot\mathbf B &= 0 .
+       \label{eq:gauss-b}
+\end{align}
+
+\textbf{Faraday's law.} A changing magnetic field produces circulation
+of the electric field.
+\begin{equation}
+  \nabla\times\mathbf E=-\frac{\partial\mathbf B}{\partial t}.
+  \label{eq:faraday}
+\end{equation}
+
+\textbf{The Amp\`ere--Maxwell law.} Electric current and a changing
+electric field both contribute to the circulation of the magnetic field.
+\begin{equation}
+  \nabla\times\mathbf B=\mu_0\mathbf J+
+  \mu_0\epsilon_0\frac{\partial\mathbf E}{\partial t}.
+  \label{eq:ampere}
+\end{equation}
+
+\subsection{Deriving the continuity equation}
+
+Take the divergence of both sides of Eq.~\eqref{eq:ampere}. The divergence
+of a curl is identically zero, and the time derivative commutes with
+the spatial derivatives. Dividing by \(\mu_0\) gives
+\[
+  0=\nabla\cdot\mathbf J+
+  \epsilon_0\frac{\partial}{\partial t}(\nabla\cdot\mathbf E).
+\]
+Gauss's law, Eq.~\eqref{eq:gauss-e}, now eliminates the electric field.
+\begin{equation}
+  \boxed{\frac{\partial\rho}{\partial t}+\nabla\cdot\mathbf J=0.}
+  \label{eq:continuity}
+\end{equation}
+This is the \emph{continuity equation}. Wherever more charge flows out
+of a small volume than flows in, the charge inside must decrease.
+The changing electric field term in Eq.~\eqref{eq:ampere} is essential
+to this result. Without it the same calculation would force
+\(\nabla\cdot\mathbf J=0\), ruling out local charge accumulation.
+
+\clearpage
+\subsection{From a volume to a length of wire}
+
+Enclose the wire segment shown in Section~\ref{sec:wire} in a short cylinder
+whose curved surface lies just outside the metal. Integrating
+Eq.~\eqref{eq:continuity} over the cylinder and applying the divergence
+theorem gives
+\[
+  \frac{d}{dt}\int_V \rho\,dV
+    =-\oint_{\partial V}\mathbf J\cdot\hat{\mathbf n}\,dA .
+\]
+Here \(\hat{\mathbf n}\) points out of the cylinder. No charge crosses
+the curved surface into the vacuum. The two flat faces contribute with
+opposite signs because their outward normals point in opposite directions.
+Consequently
+\begin{equation}
+  \frac{d}{dt}\underbrace{\int_z^{z+\Delta z}q(z',t)\,dz'}_{\Delta Q(t)}
+   = I(z,t)-I(z+\Delta z,t).
+  \label{eq:segment}
+\end{equation}
+For example, if \(3\,\mathrm{mA}\) enters a section and \(2\,\mathrm{mA}\)
+leaves it, the charge is increasing at that instant at a rate of
+\(1\,\mathrm{pC/ns}\). Dividing Eq.~\eqref{eq:segment} by \(\Delta z\)
+and letting \(\Delta z\) tend to zero yields
+\begin{equation}
+  \boxed{\frac{\partial q}{\partial t}=-\frac{\partial I}{\partial z}.}
+  \label{eq:line}
+\end{equation}
+Even a large current leaves the local charge unchanged if it has the
+same value at both faces. The spatial variation of current is what matters.
+
+\subsection{How can current flow into an open arm?}
+
+Apply Eq.~\eqref{eq:segment} to the entire upper arm. The feed supplies
+current and none leaves the tip. Thus
+\begin{equation}
+  Q_+(t)=\int_{0^+}^{L/2}q(z,t)\,dz,\qquad
+  \boxed{\frac{dQ_+}{dt}=i(t).}
+  \label{eq:arm}
+\end{equation}
+The lower arm loses charge at exactly the same rate. A steady nonzero
+current would make \(Q_+\) grow without bound. An alternating current can
+persist because the charge transferred in one half-cycle can flow back
+in the next.
+
+\subsection{What the frequency tells us}
+
+The source is sinusoidal and our equations are linear. In the periodic
+state the current at each position oscillates at the driving frequency.
+Its amplitude and phase may both vary along the wire. At the feed we write
+\begin{equation}
+  i(t)=I_0\cos(\omega t+\phi),\qquad
+  Q_+(t)=\frac{I_0}{\omega}\sin(\omega t+\phi),
+  \label{eq:feed-charge}
+\end{equation}
+where we integrated Eq.~\eqref{eq:arm} with zero mean charge.
+The upper arm reaches its greatest positive charge a quarter of a cycle
+after the positive current peak. We already know this timing without
+knowing how the charge is distributed along the arm.
+
+\clearpage
+\section{An approximate current for a half-wave dipole}
+
+We now choose \(L=\lambda/2\). Each arm is one quarter of a free-space
+wavelength long. We know the drive frequency and where the current must
+vanish. What shape should we expect between the feed and the tips?
+
+\subsection{A convenient assumption}
+
+Imagine two sinusoidal current waves of equal amplitude travelling in
+opposite directions at speed \(c\). This is a simple model of an outgoing
+wave and its reflection at an open end. Write \(k=2\pi/\lambda=\omega/c\)
+and let \(\theta=\omega t+\phi\). Adding the two waves gives
+\[
+  \frac{I_0}{2}\cos(\theta-kz)+\frac{I_0}{2}\cos(\theta+kz)
+     = I_0\cos(kz)\cos\theta .
+\]
+At either tip \(kz=\pm\pi/2\), so the two contributions cancel at all
+times. At the feed they add. We therefore adopt the following
+standing-wave approximation for the dipole current.
+\begin{equation}
+  \boxed{I(z,t)\simeq I_0\cos\!\left(\frac{\pi z}{L}\right)
+           \cos(\omega t+\phi).}
+  \label{eq:trial}
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+  \foreach \x/\lab in {-5.5/{-L/2},-2.75/{-L/4},0/{0},2.75/{L/4},5.5/{L/2}} {
+    \draw[muted!35,dashed] (\x,0) -- (\x,1.9);
+    \node[below] at (\x,-.08) {\(\lab\)};
+  }
+  \draw[muted!55] (-5.5,1.9) -- (5.5,1.9);
+  \node[left] at (-5.6,1.9) {\(I_0\)};
+  \draw[muted,->] (-5.85,0) -- (6.05,0) node[right] {\(z\)};
+  \draw[accent,very thick,domain=-5.5:5.5,samples=101] plot (\x,{1.9*cos(180*\x/11)});
+  \foreach \x/\y in {-5.5/0,0/1.9,5.5/0}
+    \fill[accent] (\x,\y) circle (2pt);
+\end{tikzpicture}
+
+{\small\color{muted}Current at the instant of peak positive feed current.
+Halfway along each arm it is \(I_0/\sqrt{2}\).}
+\end{center}
+
+\subsection{How much can we trust this shape?}
+
+For a thin, straight dipole near its first resonance, the
+\href{https://jontallen.ece.illinois.edu/Public/BOOKS/Balanis-AntennaTheoryAnalysis_Design3rdEd.05.pdf#page=32}{\emph{sinusoidal approximation}}
+captures the broad maximum near the feed and the decrease towards the
+tips. But symmetry and the open ends alone cannot select the cosine.
+The parabola \(I(z,t)=i(t)(1-4z^2/L^2)\) satisfies the same conditions.
+Halfway along an arm it predicts \(0.75\,i(t)\), whereas the cosine
+predicts about \(0.707\,i(t)\).
+
+A radiating wire has a finite radius, a feed gap and end faces. The
+electric fields near these features can change the local slope of the
+current. The phase can also vary with position. Equation~\eqref{eq:trial}
+assumes a common phase along the wire. It leaves the peak feed current
+\(I_0\) and its phase \(\phi\) relative to the applied voltage unknown.
+
+In Part~II we can test this choice by solving for the current driven by
+a known voltage. At each position we can compare the amplitude relative
+to the feed with \(\cos(\pi z/L)\) and check how much the phase differs
+from the feed phase wherever the current is nonzero.
+
+\clearpage
+\section{The charge distribution implied by the current}
+
+Once we choose a current profile, conservation of charge fixes the
+time-varying charge distribution. Substitution of Eq.~\eqref{eq:trial}
+into Eq.~\eqref{eq:line} gives
+\[
+  \frac{\partial q}{\partial t}\simeq
+  \frac{\pi I_0}{L}\sin\!\left(\frac{\pi z}{L}\right)\cos(\omega t+\phi).
+\]
+Integrating with respect to time at fixed \(z\) gives
+\[
+  q(z,t)\simeq\frac{\pi I_0}{\omega L}
+  \sin\!\left(\frac{\pi z}{L}\right)\sin(\omega t+\phi)+C(z).
+\]
+The integration constant at each position is the local time-average
+charge density. Our assumption of no static bias sets \(C(z)=0\).
+Overall neutrality alone would only require its integral to vanish.
+
+For a half-wave dipole \(L=\lambda/2=\pi c/\omega\). Hence
+\begin{equation}
+  \boxed{q(z,t)\simeq\frac{I_0}{c}\sin\!\left(\frac{\pi z}{L}\right)
+            \sin(\omega t+\phi).}
+  \label{eq:charge}
+\end{equation}
+The factor \(I_0/c\) has units of coulombs per metre. The opposite signs
+on the two arms ensure that the total charge vanishes at every instant.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+  \foreach \x/\lab in {-5.5/{-L/2},0/{0},5.5/{L/2}} {
+    \draw[muted!35,dashed] (\x,-1.28) -- (\x,1.28);
+    \node[below] at (\x,-1.30) {\(\lab\)};
+  }
+  \draw[muted,->] (-5.85,0) -- (6.05,0) node[right] {\(z\)};
+  \foreach \y/\lab in {-1.22/{-I_0/c},1.22/{+I_0/c}} {
+    \draw[muted!35,dashed] (-5.5,\y) -- (5.5,\y);
+    \node[left] at (-5.56,\y) {\(\lab\)};
+  }
+  \draw[accent,very thick,domain=-5.5:5.5,samples=101] plot (\x,{1.22*sin(180*\x/11)});
+  \foreach \x/\y in {-5.5/-1.22,0/0,5.5/1.22}
+    \fill[accent] (\x,\y) circle (2pt);
+\end{tikzpicture}
+
+{\small\color{muted}Line charge a quarter-cycle after the current plot on the preceding page.\\
+At this instant the assumed current vanishes everywhere.}
+\end{center}
+
+\subsection{A check at the feed}
+
+Integrating over the upper arm gives
+\[
+  Q_+(t)\simeq\frac{I_0}{c}\sin(\omega t+\phi)
+   \underbrace{\int_0^{L/2}\sin\!\left(\frac{\pi z}{L}\right)dz}_{L/\pi}
+   =\frac{I_0}{\omega}\sin(\omega t+\phi).
+\]
+This agrees with Eq.~\eqref{eq:feed-charge}. It checks conservation of
+charge for the entire arm. It cannot establish the accuracy of the local
+profile. In fact, a small change in current over a short distance can
+change its derivative appreciably, so the charge prediction near a tip
+deserves particular scrutiny.
+
+We now have a current and a compatible charge distribution. How do their
+effects reach an observer a distance \(R\) from the wire?
 
 \end{document}

@@ -326,41 +326,45 @@ knowing how the charge is distributed along the arm.
 \clearpage
 \section{An approximate current for a half-wave dipole}
 
-Suppose we know the feed current and know that the current vanishes at
-the tips. Can we predict the current halfway along an arm? We will see
-what the constraints allow and what a wave model adds.
+\begingroup
+\linespread{1.06}\selectfont
+\setlength{\parskip}{0.38\baselineskip}
+Assume the feed current to each arm of the dipole is known.
+The current at the tips vanishes, as there is nowhere for the current to go beyond the end of each
+dipole conductor.
+A sensible assumption for the functional form of the current distribution can be established by applying
+some mathematical constraints.
 
-\subsection{Constraints on the current}
+\subsection{Five constraints on the current and charge distributions}
 
-The driving frequency fixes the time dependence. In sinusoidal steady
-state the most general current at that frequency is
-\[
-  I(z,t)=A(z)\cos(\omega t)+B(z)\sin(\omega t).
-\]
-The two coefficients allow both amplitude and phase to vary with position.
-We now make a simplifying assumption. The current at each point is a
-fixed real multiple of the feed current, so all points with nonzero
-amplitude pass through zero together. We write
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+  \item \textbf{Open tips.} The current vanishes at both ends, \(I(\pm L/2,t)=0\).
+  \item \textbf{Feed.} The current on either side of the gap is \(i(t)\).
+  \item \textbf{Symmetry.} The current is even in \(z\), so \(I(-z,t)=I(z,t)\).
+  \item \textbf{Frequency.} In steady state the current oscillates at the driving frequency \(\omega\).
+  \item \textbf{Charge conservation.} The distributions obey \(\partial q/\partial t=-\partial I/\partial z\).
+\end{enumerate}
+The fourth constraint allows \(I(z,t)=A(z)\cos(\omega t)+B(z)\sin(\omega t)\),
+with amplitude and phase varying along the wire. We make the additional
+assumption that the current at each point is a fixed real multiple of
+the feed current. We write
 \begin{equation}
   I(z,t)=i(t)F(z),\qquad i(t)=I_0\cos(\omega t+\phi),
   \label{eq:separate}
 \end{equation}
-where \(F(z)\) is the dimensionless current profile. The feed and tip
-conditions in Eq.~\eqref{eq:wire-ends} and symmetry in
-Eq.~\eqref{eq:wire-parity} require
+where \(F(z)\) is the dimensionless current profile. The first three constraints give
 \begin{equation}
   F(0)=1,\qquad F(\pm L/2)=0,\qquad F(-z)=F(z).
   \label{eq:profile-conditions}
 \end{equation}
 If \(F\) is smooth across the feed, symmetry also gives \(F'(0)=0\).
-We will make that smoothness assumption explicit in the wave model.
 
 \subsection{Why the constraints leave many possible profiles}
 
-Let \(x=2z/L\), so that the tips lie at \(x=\pm1\). Each curve below
-satisfies all three conditions in Eq.~\eqref{eq:profile-conditions}.
+With \(x=2z/L\), each curve below satisfies the three spatial conditions in Eq.~\eqref{eq:profile-conditions}.
 
-\begin{center}
+{\centering
 \begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth,
   cosine/.style={accent,very thick},
   parabola/.style={ink,thick,dash pattern=on 5pt off 2.5pt},
@@ -385,22 +389,26 @@ satisfies all three conditions in Eq.~\eqref{eq:profile-conditions}.
   \draw[cosine] (5.18,.86) -- (6.08,.86) node[right,ink] {\(\cos(\pi x/2)\)};
   \draw[squared] (5.18,.19) -- (6.08,.19) node[right,ink] {\(\cos^2(\pi x/2)\)};
 \end{tikzpicture}
-\end{center}
+\par}
 
 Halfway along the upper arm, \(z=L/4\) and \(x=1/2\). The quartic
 predicts \(0.9375\,i(t)\), the parabola \(0.75\,i(t)\), the cosine
 about \(0.707\,i(t)\), and the squared cosine \(0.50\,i(t)\).
 
-Can conservation of charge choose between them? \textbf{No.} Substituting
-Eq.~\eqref{eq:separate} into Eq.~\eqref{eq:line} and integrating in
+Conservation of charge can be used to constrain the functional form of the
+charge distribution relative to the functional form of the current distribution.
+Substituting Eq.~\eqref{eq:separate} into Eq.~\eqref{eq:line} and integrating in
 time with zero mean charge gives
 \begin{equation}
   q(z,t)=-\frac{I_0}{\omega}F'(z)\sin(\omega t+\phi).
   \label{eq:profile-charge}
 \end{equation}
-The slope \(F'(z)\) sets the charge profile. A cosine gives a sine and
-a parabola gives a straight line. Both pairs satisfy continuity exactly.
-Choosing between them requires another physical assumption.
+The functional forms of the charge and current distributions are therefore related.
+Each of the four profiles above satisfies all five constraints when paired
+with the charge density given by Eq.~\eqref{eq:profile-charge}.
+The mathematical constraints established thus far are insufficient to
+uniquely determine the current distribution along the antenna.
+\par\endgroup
 
 \clearpage
 \subsection{The one-dimensional wave approximation}
@@ -414,7 +422,7 @@ each wave travelling at the free-space speed \(c\). In this model
   =\frac{1}{c^2}\frac{\partial^2 I}{\partial t^2}.
   \label{eq:current-wave}
 \end{equation}
-This is the extra assumption. Maxwell's equations give a wave equation
+This is an additional assumption. Maxwell's equations give a wave equation
 for fields in empty space. Applying a one-dimensional wave equation
 to the current on a radiating wire requires a separate approximation.
 

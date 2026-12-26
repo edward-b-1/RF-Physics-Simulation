@@ -329,11 +329,11 @@ knowing how the charge is distributed along the arm.
 \begingroup
 \linespread{1.06}\selectfont
 \setlength{\parskip}{0.38\baselineskip}
-Given the feed current \(i(t)\), how can we determine the current
-\(I(z,t)\) at any position \(z\) along either arm of the dipole?
-We first establish the constraints that any proposed distribution
-must satisfy. We then use a simple wave model to derive an approximate
-functional form for \(I(z,t)\).
+We take the feed current \(i(t)\) as given and seek an expression for
+the current \(I(z,t)\) at every position \(z\) along both arms of the
+dipole. We first establish the constraints on the current distribution.
+We then use a one-dimensional wave model to derive an approximate
+spatial profile.
 
 \subsection{Five constraints on the current and charge distributions}
 
@@ -346,14 +346,15 @@ functional form for \(I(z,t)\).
   \item \textbf{Charge conservation.} The distributions obey \(\partial q/\partial t=-\partial I/\partial z\).
 \end{enumerate}
 The fourth constraint allows \(I(z,t)=A(z)\cos(\omega t)+B(z)\sin(\omega t)\),
-with amplitude and phase varying along the wire. We make the additional
-assumption that the current at each point is a fixed real multiple of
-the feed current. We write
+with amplitude and phase varying along the wire. We now assume that
+the current is \emph{separable} into a spatial profile and a time-dependent factor.
 \begin{equation}
   I(z,t)=i(t)F(z),\qquad i(t)=I_0\cos(\omega t+\phi),
   \label{eq:separate}
 \end{equation}
-where \(F(z)\) is the dimensionless current profile. The first three constraints give
+The feed current \(i(t)\) scales the fixed profile \(F(z)\) in magnitude
+and sign. When \(i(t)=0\), the current vanishes everywhere along the wire.
+The first three constraints give
 \begin{equation}
   F(0)=1,\qquad F(\pm L/2)=0,\qquad F(-z)=F(z).
   \label{eq:profile-conditions}

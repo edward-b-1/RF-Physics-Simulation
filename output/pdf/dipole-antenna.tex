@@ -28,27 +28,24 @@
 
 \begin{document}
 \color{ink}
-{\fontsize{29}{34}\selectfont\bfseries The Dipole Antenna\\
- \color{accent}from First Principles\par}
+{\fontsize{29}{34}\selectfont\bfseries From Electrodynamics to RF Engineering\\
+ \color{accent}The Dipole Antenna\par}
 
 \section{Introduction}
 
 Our goal is to derive the standard radio-frequency (RF) engineering results
-for a center-fed dipole antenna. Starting from Maxwell's equations, we
+for a center-fed dipole antenna. Starting from first principles and Maxwell's equations, we
 will connect the voltage and current at the
 feed terminals to the electric and magnetic fields surrounding the wire.
-From these fields we will calculate how much power the antenna radiates
-and in which directions.
+From these fields we will calculate the antenna radiation patterns.
 
-One question illustrates the connection between circuits and fields.
-How can a perfectly conducting wire present a resistance to a transmitter?
-The wire dissipates no energy as heat, yet the transmitter supplies power.
-By calculating the energy carried away by electromagnetic waves, we will
-derive the \emph{radiation resistance} that the transmitter sees at the feed.
+We will see how power is transferred from a transmitting antenna element to
+emitted radiation, and connect this to the concept of radiation resistance
+in circuit theory.
 
-We consider two identical, thin, perfectly conducting rods aligned along
+A Diople Antenna consists of two identical, thin, perfectly conducting rods aligned along
 the same axis in free space. A sinusoidal voltage source drives the rods
-across a narrow gap at the center. The total length of the dipole is~\(L\).
+across an infinitesimal gap at the center. The total length of the dipole is~\(L\).
 
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]

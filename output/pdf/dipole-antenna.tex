@@ -41,9 +41,8 @@ will connect the voltage and current at the
 feed terminals to the electric and magnetic fields surrounding the wire.
 From these fields we will calculate the antenna radiation patterns.
 
-We will see how power is transferred from a transmitting antenna element to
-emitted radiation, and connect this to the concept of radiation resistance
-in circuit theory.
+We will calculate the power radiated by the dipole and relate it to
+the radiation resistance in the equivalent circuit.
 
 Our dipole antenna consists of two identical, thin, perfectly conducting rods aligned along
 the same axis in free space. A sinusoidal voltage source drives the rods
@@ -66,14 +65,14 @@ across an infinitesimal gap at the center. The total length of the dipole is~\(L
 \end{center}
 
 We will first use a simple wave model to derive an approximate current
-distribution and calculate the fields it produces. We will then ask what
-current actually flows for a given applied voltage. To answer this question,
-we will apply the boundary conditions at the wire surface
-and solve the resulting integral equation numerically where necessary.
+distribution and calculate the fields it produces. To determine the
+current distribution for a given applied voltage, we will then apply
+the boundary conditions at the wire surface and solve the resulting
+integral equation numerically where necessary.
 
 The half-wave dipole will serve as our main example. We will derive its
 radiation pattern and directivity, calculate its input impedance, and
-determine its resonant frequency. In doing so, we will see why a dipole
+determine its resonant frequency. The analysis will show that a dipole
 whose length is exactly half a wavelength need not be resonant.
 
 \clearpage
@@ -85,8 +84,9 @@ the upper terminal is at the higher potential. Half a cycle later the
 polarity reverses. Positive current \(i(t)\) leaves the upper terminal
 and returns through the lower one.
 
-With a constant applied voltage the current eventually falls to zero.
-How can alternating current persist when both tips are open?
+With a constant applied voltage, the feed current eventually falls to zero.
+Under sinusoidal excitation, charge flows alternately into and out of
+each arm through the feed even though both tips remain open.
 
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
@@ -124,7 +124,7 @@ How can alternating current persist when both tips are open?
 {\small\color{muted}The arrows define positive current. The curve shows one cycle of the applied voltage.}
 \end{center}
 
-\subsection{What the generator controls}
+\subsection{The applied voltage}
 
 We model the generator as an ideal sinusoidal voltage source with peak
 voltage \(V_0\) and frequency \(f\) in hertz. Taking \(t=0\) at the positive
@@ -294,7 +294,7 @@ and letting \(\Delta z\) tend to zero yields
 Even a large current leaves the local charge unchanged if it has the
 same value at both faces. The spatial variation of current is what matters.
 
-\subsection{How can current flow into an open arm?}
+\subsection{Feed current and charge accumulation on an open arm}
 
 Apply Eq.~\eqref{eq:segment} to the entire upper arm. The feed supplies
 current and none leaves the tip. Thus
@@ -308,7 +308,7 @@ current would make \(Q_+\) grow without bound. An alternating current can
 persist because the charge transferred in one half-cycle can flow back
 in the next.
 
-\subsection{What the frequency tells us}
+\subsection{Sinusoidal steady state}
 
 The source is sinusoidal and our equations are linear. In the periodic
 state the current at each position oscillates at the driving frequency.
@@ -361,7 +361,7 @@ The first three constraints give
 \end{equation}
 If \(F\) is smooth across the feed, symmetry also gives \(F'(0)=0\).
 
-\subsection{Why the constraints leave many possible profiles}
+\subsection{Current profiles satisfying the constraints}
 
 With \(x=2z/L\), each curve below satisfies the three spatial conditions in Eq.~\eqref{eq:profile-conditions}.
 
@@ -460,7 +460,7 @@ has the same phase throughout the interior. We obtain
   \label{eq:trial}
 \end{equation}
 
-\subsection{What the approximation can predict}
+\subsection{Predictions and limitations of the approximation}
 
 For a thin, straight dipole near its first resonance, the
 \href{https://jontallen.ece.illinois.edu/Public/BOOKS/Balanis-AntennaTheoryAnalysis_Design3rdEd.05.pdf#page=32}{\emph{sinusoidal approximation}}
@@ -478,9 +478,8 @@ constant along the wire wherever the current is nonzero.
 \clearpage
 \section{The charge distribution implied by the current}
 
-We can now apply Eq.~\eqref{eq:profile-charge} to the cosine profile.
-To see where the sign and phase come from, start with the continuity
-equation. Substitution of Eq.~\eqref{eq:trial} into Eq.~\eqref{eq:line} gives
+The continuity equation fixes the sign and phase of the charge density
+in Eq.~\eqref{eq:profile-charge}. Substituting Eq.~\eqref{eq:trial} into Eq.~\eqref{eq:line} gives
 \[
   \frac{\partial q}{\partial t}\simeq
   \frac{\pi I_0}{L}\sin\!\left(\frac{\pi z}{L}\right)\cos(\omega t+\phi).
@@ -537,7 +536,8 @@ profile. In fact, a small change in current over a short distance can
 change its derivative appreciably, so the charge prediction near a tip
 deserves particular scrutiny.
 
-We now have a current and a compatible charge distribution. How do their
-effects reach an observer a distance \(R\) from the wire?
+The current and charge distributions serve as sources of the electromagnetic
+field. A disturbance at a point on the wire takes a time \(R/c\) to reach
+an observer a distance \(R\) from that point.
 
 \end{document}

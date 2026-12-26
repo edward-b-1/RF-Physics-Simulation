@@ -106,6 +106,44 @@ $$
 
 This ideal line-source expression applies off the wire. The two distances appear after integrating over the entire current distribution. They do not mean that only the tips emit waves. See [Orfanidis, Near Fields of Linear Antennas, section 25.1](https://eceweb1.rutgers.edu/~orfanidi/ewa/ch25.pdf).
 
+### How the animation obtains the other field
+
+Imagine a vertical cut through the wire. The magnetic field circles the wire, so it passes through the cut. The electric field lies in the cut. In the vacuum surrounding the wire, conduction current density is zero. The Ampère–Maxwell law then gives the radial and axial electric components from the spatial variation of the magnetic field.
+
+$$
+E_s=-\frac{1}{j\omega\epsilon_0}\frac{\partial H_\phi}{\partial z},
+\qquad
+E_z=\frac{1}{j\omega\epsilon_0 s}\frac{\partial(s H_\phi)}{\partial s}.
+$$
+
+In the animation source, **electricPhasor** evaluates these derivatives analytically. **resize** stores the complex amplitudes at the drawing locations. **paint** and **drawElectric** take a snapshot at the selected phase. For any field component with complex amplitude A and cycle phase ψ, the snapshot is
+
+$$
+\mathrm{Re}\{A e^{j\psi}\}=\mathrm{Re}(A)\cos\psi-\mathrm{Im}(A)\sin\psi.
+$$
+
+The animation uses a 3 m wavelength, with phase measured from peak upward feed current. Color intensity and arrow length are compressed separately. Use them to compare directions and timing. At 90° the feed current is zero, yet the fields away from the wire still reflect earlier parts of the cycle.
+
+### Where the magnetic field went in the wave equation
+
+In vacuum away from charges and currents, take the curl of Faraday's law and use the Ampère–Maxwell law to eliminate the magnetic field.
+
+$$
+\nabla\times(\nabla\times\mathbf E)
+=-\partial_t(\nabla\times\mathbf B)
+=-\mu_0\epsilon_0\partial_t^2\mathbf E.
+$$
+
+The curl of a curl is the gradient of the divergence minus the Laplacian. The divergence vanishes here. Reversing the order of the two curl laws gives the corresponding equation for the magnetic field.
+
+$$
+\nabla^2\mathbf E=\frac{1}{c^2}\partial_t^2\mathbf E,
+\qquad
+\nabla^2\mathbf B=\frac{1}{c^2}\partial_t^2\mathbf B.
+$$
+
+Both fields propagate at c. Their allowed combinations still have to satisfy the original first-order Maxwell equations. See [University of Chicago, Electromagnetic Waves](https://ultracold.uchicago.edu/sites/default/files/2020_143b/2020P143bHandout10.pdf).
+
 ## 3. Now let the voltage determine the current
 
 This is the difficult part. On a perfect conductor the tangential electric field vanishes outside the feed. The unknown charge and current must produce just the fields needed to meet this boundary condition. Waves must propagate outwards at infinity.

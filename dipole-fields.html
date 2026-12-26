@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Dipole Fields</title>
+<title>Dipole Em Fields</title>
 <style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
 
 </head>
 <body>
-<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Dipole Fields" data-srcdoc="&lt;!doctype html&gt;
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Dipole Em Fields" data-srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
 &lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
-&lt;title&gt;Dipole Fields&lt;/title&gt;
+&lt;title&gt;Dipole Em Fields&lt;/title&gt;
 &lt;style&gt;:root {
   color-scheme: light dark;
   background-color: var(
@@ -2163,16 +2163,20 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;button type=&quot;button&quot; class=&quot;btn&quot; id=&quot;rf-ground&quot; aria-pressed=&quot;false&quot;&gt;Monopole + plane&lt;/button&gt;
   &lt;/div&gt;
   &lt;div class=&quot;viz-row text-small&quot;&gt;
-    &lt;strong&gt;Magnetic field&lt;/strong&gt;
+    &lt;strong&gt;Magnetic field H&lt;/strong&gt;
     &lt;span class=&quot;rfkey&quot;&gt;&lt;span class=&quot;rfswatch&quot; style=&quot;color:var(--viz-series-1)&quot;&gt;⊗&lt;/span&gt;Into page&lt;/span&gt;
     &lt;span class=&quot;rfkey&quot;&gt;&lt;span class=&quot;rfswatch&quot; style=&quot;color:var(--viz-series-2)&quot;&gt;⊙&lt;/span&gt;Out of page&lt;/span&gt;
     &lt;span class=&quot;text-muted&quot;&gt;Compressed scale&lt;/span&gt;
   &lt;/div&gt;
-  &lt;canvas role=&quot;img&quot; aria-label=&quot;Magnetic field through a vertical slice, with current arrows on the wire and charge signs near the tips.&quot;&gt;&lt;/canvas&gt;
+  &lt;div class=&quot;viz-row text-small&quot;&gt;
+    &lt;label class=&quot;form-check&quot;&gt;&lt;input id=&quot;rf-electric&quot; type=&quot;checkbox&quot; class=&quot;form-check-input&quot; checked&gt;&lt;span class=&quot;form-check-label&quot;&gt;Electric field E (thin arrows)&lt;/span&gt;&lt;/label&gt;
+    &lt;span&gt;Current (bold arrows)&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;canvas role=&quot;img&quot; aria-label=&quot;Vertical section of a dipole. Thin arrows show the electric field in the page. Colors show magnetic field through the page. Bold arrows indicate conventional current, and signs show net charge on the arms.&quot;&gt;&lt;/canvas&gt;
   &lt;div class=&quot;viz-controls&quot;&gt;
     &lt;button type=&quot;button&quot; class=&quot;btn&quot; id=&quot;rf-play&quot;&gt;Play&lt;/button&gt;
     &lt;label class=&quot;form-label&quot;&gt;Cycle phase &lt;span class=&quot;tabular-nums&quot; id=&quot;rf-deg&quot;&gt;&lt;/span&gt;
-      &lt;input type=&quot;range&quot; class=&quot;form-range&quot; aria-label=&quot;Phase in degrees&quot; min=&quot;0&quot; max=&quot;360&quot; step=&quot;1&quot; value=&quot;45&quot;&gt;
+      &lt;input type=&quot;range&quot; class=&quot;form-range&quot; aria-label=&quot;Phase in degrees&quot; min=&quot;0&quot; max=&quot;360&quot; step=&quot;1&quot; value=&quot;0&quot;&gt;
     &lt;/label&gt;
   &lt;/div&gt;
   &lt;div class=&quot;rfreadout text-small&quot;&gt;
@@ -2187,10 +2191,12 @@ html&gt;body{padding:0}&lt;/style&gt;
   const el = sel =&gt; parent.querySelector(sel);
   const paper = el(&#x27;canvas&#x27;), ctx = paper.getContext(&#x27;2d&#x27;);
   const raster = document.createElement(&#x27;canvas&#x27;), g = raster.getContext(&#x27;2d&#x27;);
-  const slider = el(&#x27;input&#x27;), toggle = el(&#x27;#rf-play&#x27;);
+  const slider = el(&#x27;input[type=&quot;range&quot;]&#x27;), toggle = el(&#x27;#rf-play&#x27;);
   const free = el(&#x27;#rf-free&#x27;), plane = el(&#x27;#rf-ground&#x27;);
+  const electric = el(&#x27;#rf-electric&#x27;);
   const tau = 2*Math.PI;
-  let mono=false, phase=45, running=false, last=0, raf=0;
+  let mono=false, phase=0, running=false, last=0, raf=0;
+  let samples=[], spacing;
   let w,h,ox,oy,wave,real,imag,pixels,palette,fg,bg,sub;
   const probe=document.createElement(&#x27;span&#x27;);
   probe.hidden=true;
@@ -2216,6 +2222,20 @@ html&gt;body{padding:0}&lt;/style&gt;
       bytes[4*i+3]=255;
     }
   }
+  // Signed horizontal and vertical coordinates u,v in wavelengths.
+  // Fields use exp(+j omega t). H is in units I0/(2 pi lambda),
+  // E in units eta0 I0/(2 pi lambda). The signed H axis goes into the page.
+  // Take curl H / (j omega epsilon0) in vacuum, analytically.
+  // This expression is valid off the ideal line source.
+  function electricPhasor(u,v){
+    let xr=0, xi=0, zr=0, zi=0;
+    for(const tip of [-.25,.25]){
+      const z=v-tip, r=Math.hypot(u,z);
+      const sr=Math.sin(tau*r)/(2*r), cr=Math.cos(tau*r)/(2*r);
+      xr+=z*sr; xi+=z*cr; zr-=sr; zi-=cr;
+    }
+    return {xr:u?xr/u:0,xi:u?xi/u:0,zr,zi};
+  }
   function resize(){
     w=paper.clientWidth; h=paper.clientHeight;
     if(!w || !h) return;
@@ -2234,7 +2254,39 @@ html&gt;body{padding:0}&lt;/style&gt;
       real[y*w+x]=(Math.sin(a)+Math.sin(b))/(2*u);
       imag[y*w+x]=(Math.cos(a)+Math.cos(b))/(2*u);
     }
+    spacing=w&lt;480?25:31;
+    samples=[];
+    for(let x=ox;x&lt;w-10;x+=spacing){
+      for(let j=-Math.floor((oy-11)/spacing);j&lt;=Math.floor((oy-11)/spacing);j++){
+        const y=oy-j*spacing;
+        if(x===ox &amp;&amp; Math.abs(oy-y)&lt;wave/4+32)continue;
+        for(const px of x===ox?[x]:[x,w-x]){
+          if(px&lt;32+wave/3 &amp;&amp; y&gt;h-52)continue;
+          samples.push({px,y,...electricPhasor((px-ox)/wave,(oy-y)/wave)});
+        }
+      }
+    }
     paint();
+  }
+  function drawElectric(cos,sin){
+    ctx.beginPath();
+    for(const {px,y,xr,xi,zr,zi} of samples){
+      if(mono &amp;&amp; y&gt;=oy)continue;
+      const ex=xr*cos-xi*sin, ey=-(zr*cos-zi*sin);
+      const magnitude=Math.hypot(ex,ey);
+      if(magnitude&lt;.045)continue;
+      const ux=ex/magnitude, uy=ey/magnitude;
+      const r=.39*spacing*magnitude/(magnitude+.40);
+      const x2=px+r*ux,y2=y+r*uy,d=Math.min(4,r*.8);
+      ctx.moveTo(px-r*ux,y-r*uy);ctx.lineTo(x2,y2);
+      ctx.moveTo(x2-d*ux+.65*d*uy,y2-d*uy-.65*d*ux);
+      ctx.lineTo(x2,y2);
+      ctx.lineTo(x2-d*ux-.65*d*uy,y2-d*uy+.65*d*ux);
+    }
+    ctx.lineJoin=&#x27;round&#x27;;
+    ctx.globalAlpha=.54;ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.stroke();
+    ctx.globalAlpha=.88;ctx.lineWidth=1.25;ctx.strokeStyle=fg;ctx.stroke();
+    ctx.globalAlpha=1;
   }
   function line(x1,y1,x2,y2,col,width) {
     ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();
@@ -2261,6 +2313,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     g.putImageData(pixels,0,0);ctx.drawImage(raster,0,0);
     const arm=wave/4;
     ctx.lineCap=&#x27;round&#x27;;
+    if(electric.checked)drawElectric(i,q);
     if(mono){
       ctx.fillStyle=bg;ctx.fillRect(0,oy,w,h-oy);
       ctx.globalAlpha=.2;
@@ -2275,7 +2328,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       line(ox,oy,ox,tip,bg,8);
       line(ox,oy,ox,tip,fg,4);
       const y=oy-sign*(arm+15);
-      disk(ox,y,11,bg,null);
+      if(Math.abs(q)&gt;.01)disk(ox,y,11,bg,null);
       ctx.globalAlpha=Math.sqrt(Math.abs(q));
       label(sign*q&gt;0?&#x27;+&#x27;:&#x27;−&#x27;,ox,y-1,fg,21);
       ctx.globalAlpha=1;
@@ -2283,7 +2336,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const a=Math.max(7,.30*arm)*i;
       if(Math.abs(i)&gt;.04){
         ctx.globalAlpha=Math.min(1,Math.abs(i)*2);
-        for(const [col,size] of [[bg,4.7],[fg,2.2]]){
+        for(const [col,size] of [[bg,5.6],[fg,3.1]]){
           line(dx,mid+a,dx,mid-a,col,size);
           for(const side of [-1,1]) line(dx,mid-a,dx+side*4,mid-a+Math.sign(i)*5,col,size);
         }
@@ -2303,7 +2356,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     slider.value=String(Math.round(phase));
   }
   function save(){
-    const modelContent={antenna:mono?&#x27;monopole&#x27;:&#x27;dipole&#x27;,phaseDegrees:Math.round(phase)};
+    const modelContent={antenna:mono?&#x27;monopole&#x27;:&#x27;dipole&#x27;,phaseDegrees:Math.round(phase),electricField:electric.checked};
     el(&#x27;#rf-status&#x27;).textContent=modelContent.antenna+&#x27;, &#x27;+modelContent.phaseDegrees+&#x27; degrees, feed current &#x27;+percent(Math.cos(phase*tau/360));
     window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=&gt;{});
   }
@@ -2328,6 +2381,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   };
   free.onclick=()=&gt;{setMode(false);save()};
   plane.onclick=()=&gt;{setMode(true);save()};
+  electric.onchange=()=&gt;{paint();save()};
   slider.oninput=()=&gt;{stop();phase=slider.valueAsNumber;paint()};
   slider.onchange=save;
   function restore(state){
@@ -2335,6 +2389,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     if(!m)return;
     const deg=m.phaseDegrees;
     if(Number.isFinite(deg)&amp;&amp;deg&gt;=0&amp;&amp;deg&lt;=360)phase=deg;
+    if(typeof m.electricField===&#x27;boolean&#x27;)electric.checked=m.electricField;
     setMode(m.antenna===&#x27;monopole&#x27;);
   }
   restore(window.openai?.widgetState);

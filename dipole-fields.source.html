@@ -11,16 +11,20 @@
     <button type="button" class="btn" id="rf-ground" aria-pressed="false">Monopole + plane</button>
   </div>
   <div class="viz-row text-small">
-    <strong>Magnetic field</strong>
+    <strong>Magnetic field H</strong>
     <span class="rfkey"><span class="rfswatch" style="color:var(--viz-series-1)">⊗</span>Into page</span>
     <span class="rfkey"><span class="rfswatch" style="color:var(--viz-series-2)">⊙</span>Out of page</span>
     <span class="text-muted">Compressed scale</span>
   </div>
-  <canvas role="img" aria-label="Magnetic field through a vertical slice, with current arrows on the wire and charge signs near the tips."></canvas>
+  <div class="viz-row text-small">
+    <label class="form-check"><input id="rf-electric" type="checkbox" class="form-check-input" checked><span class="form-check-label">Electric field E (thin arrows)</span></label>
+    <span>Current (bold arrows)</span>
+  </div>
+  <canvas role="img" aria-label="Vertical section of a dipole. Thin arrows show the electric field in the page. Colors show magnetic field through the page. Bold arrows indicate conventional current, and signs show net charge on the arms."></canvas>
   <div class="viz-controls">
     <button type="button" class="btn" id="rf-play">Play</button>
     <label class="form-label">Cycle phase <span class="tabular-nums" id="rf-deg"></span>
-      <input type="range" class="form-range" aria-label="Phase in degrees" min="0" max="360" step="1" value="45">
+      <input type="range" class="form-range" aria-label="Phase in degrees" min="0" max="360" step="1" value="0">
     </label>
   </div>
   <div class="rfreadout text-small">
@@ -35,10 +39,12 @@
   const el = sel => parent.querySelector(sel);
   const paper = el('canvas'), ctx = paper.getContext('2d');
   const raster = document.createElement('canvas'), g = raster.getContext('2d');
-  const slider = el('input'), toggle = el('#rf-play');
+  const slider = el('input[type="range"]'), toggle = el('#rf-play');
   const free = el('#rf-free'), plane = el('#rf-ground');
+  const electric = el('#rf-electric');
   const tau = 2*Math.PI;
-  let mono=false, phase=45, running=false, last=0, raf=0;
+  let mono=false, phase=0, running=false, last=0, raf=0;
+  let samples=[], spacing;
   let w,h,ox,oy,wave,real,imag,pixels,palette,fg,bg,sub;
   const probe=document.createElement('span');
   probe.hidden=true;
@@ -64,6 +70,20 @@
       bytes[4*i+3]=255;
     }
   }
+  // Signed horizontal and vertical coordinates u,v in wavelengths.
+  // Fields use exp(+j omega t). H is in units I0/(2 pi lambda),
+  // E in units eta0 I0/(2 pi lambda). The signed H axis goes into the page.
+  // Take curl H / (j omega epsilon0) in vacuum, analytically.
+  // This expression is valid off the ideal line source.
+  function electricPhasor(u,v){
+    let xr=0, xi=0, zr=0, zi=0;
+    for(const tip of [-.25,.25]){
+      const z=v-tip, r=Math.hypot(u,z);
+      const sr=Math.sin(tau*r)/(2*r), cr=Math.cos(tau*r)/(2*r);
+      xr+=z*sr; xi+=z*cr; zr-=sr; zi-=cr;
+    }
+    return {xr:u?xr/u:0,xi:u?xi/u:0,zr,zi};
+  }
   function resize(){
     w=paper.clientWidth; h=paper.clientHeight;
     if(!w || !h) return;
@@ -82,7 +102,39 @@
       real[y*w+x]=(Math.sin(a)+Math.sin(b))/(2*u);
       imag[y*w+x]=(Math.cos(a)+Math.cos(b))/(2*u);
     }
+    spacing=w<480?25:31;
+    samples=[];
+    for(let x=ox;x<w-10;x+=spacing){
+      for(let j=-Math.floor((oy-11)/spacing);j<=Math.floor((oy-11)/spacing);j++){
+        const y=oy-j*spacing;
+        if(x===ox && Math.abs(oy-y)<wave/4+32)continue;
+        for(const px of x===ox?[x]:[x,w-x]){
+          if(px<32+wave/3 && y>h-52)continue;
+          samples.push({px,y,...electricPhasor((px-ox)/wave,(oy-y)/wave)});
+        }
+      }
+    }
     paint();
+  }
+  function drawElectric(cos,sin){
+    ctx.beginPath();
+    for(const {px,y,xr,xi,zr,zi} of samples){
+      if(mono && y>=oy)continue;
+      const ex=xr*cos-xi*sin, ey=-(zr*cos-zi*sin);
+      const magnitude=Math.hypot(ex,ey);
+      if(magnitude<.045)continue;
+      const ux=ex/magnitude, uy=ey/magnitude;
+      const r=.39*spacing*magnitude/(magnitude+.40);
+      const x2=px+r*ux,y2=y+r*uy,d=Math.min(4,r*.8);
+      ctx.moveTo(px-r*ux,y-r*uy);ctx.lineTo(x2,y2);
+      ctx.moveTo(x2-d*ux+.65*d*uy,y2-d*uy-.65*d*ux);
+      ctx.lineTo(x2,y2);
+      ctx.lineTo(x2-d*ux-.65*d*uy,y2-d*uy+.65*d*ux);
+    }
+    ctx.lineJoin='round';
+    ctx.globalAlpha=.54;ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.stroke();
+    ctx.globalAlpha=.88;ctx.lineWidth=1.25;ctx.strokeStyle=fg;ctx.stroke();
+    ctx.globalAlpha=1;
   }
   function line(x1,y1,x2,y2,col,width) {
     ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();
@@ -109,6 +161,7 @@
     g.putImageData(pixels,0,0);ctx.drawImage(raster,0,0);
     const arm=wave/4;
     ctx.lineCap='round';
+    if(electric.checked)drawElectric(i,q);
     if(mono){
       ctx.fillStyle=bg;ctx.fillRect(0,oy,w,h-oy);
       ctx.globalAlpha=.2;
@@ -123,7 +176,7 @@
       line(ox,oy,ox,tip,bg,8);
       line(ox,oy,ox,tip,fg,4);
       const y=oy-sign*(arm+15);
-      disk(ox,y,11,bg,null);
+      if(Math.abs(q)>.01)disk(ox,y,11,bg,null);
       ctx.globalAlpha=Math.sqrt(Math.abs(q));
       label(sign*q>0?'+':'−',ox,y-1,fg,21);
       ctx.globalAlpha=1;
@@ -131,7 +184,7 @@
       const a=Math.max(7,.30*arm)*i;
       if(Math.abs(i)>.04){
         ctx.globalAlpha=Math.min(1,Math.abs(i)*2);
-        for(const [col,size] of [[bg,4.7],[fg,2.2]]){
+        for(const [col,size] of [[bg,5.6],[fg,3.1]]){
           line(dx,mid+a,dx,mid-a,col,size);
           for(const side of [-1,1]) line(dx,mid-a,dx+side*4,mid-a+Math.sign(i)*5,col,size);
         }
@@ -151,7 +204,7 @@
     slider.value=String(Math.round(phase));
   }
   function save(){
-    const modelContent={antenna:mono?'monopole':'dipole',phaseDegrees:Math.round(phase)};
+    const modelContent={antenna:mono?'monopole':'dipole',phaseDegrees:Math.round(phase),electricField:electric.checked};
     el('#rf-status').textContent=modelContent.antenna+', '+modelContent.phaseDegrees+' degrees, feed current '+percent(Math.cos(phase*tau/360));
     window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{});
   }
@@ -176,6 +229,7 @@
   };
   free.onclick=()=>{setMode(false);save()};
   plane.onclick=()=>{setMode(true);save()};
+  electric.onchange=()=>{paint();save()};
   slider.oninput=()=>{stop();phase=slider.valueAsNumber;paint()};
   slider.onchange=save;
   function restore(state){
@@ -183,6 +237,7 @@
     if(!m)return;
     const deg=m.phaseDegrees;
     if(Number.isFinite(deg)&&deg>=0&&deg<=360)phase=deg;
+    if(typeof m.electricField==='boolean')electric.checked=m.electricField;
     setMode(m.antenna==='monopole');
   }
   restore(window.openai?.widgetState);

@@ -346,14 +346,15 @@ some mathematical constraints.
   \item \textbf{Charge conservation.} The distributions obey \(\partial q/\partial t=-\partial I/\partial z\).
 \end{enumerate}
 The fourth constraint allows \(I(z,t)=A(z)\cos(\omega t)+B(z)\sin(\omega t)\),
-with amplitude and phase varying along the wire. We make the additional
-assumption that the current at each point is a fixed real multiple of
-the feed current. We write
+with amplitude and phase varying along the wire. We now assume that
+the current is \emph{separable} into a spatial profile and a time-dependent factor.
 \begin{equation}
   I(z,t)=i(t)F(z),\qquad i(t)=I_0\cos(\omega t+\phi),
   \label{eq:separate}
 \end{equation}
-where \(F(z)\) is the dimensionless current profile. The first three constraints give
+The feed current \(i(t)\) scales the fixed profile \(F(z)\) in magnitude
+and sign. When \(i(t)=0\), the current vanishes everywhere along the wire.
+The first three constraints give
 \begin{equation}
   F(0)=1,\qquad F(\pm L/2)=0,\qquad F(-z)=F(z).
   \label{eq:profile-conditions}

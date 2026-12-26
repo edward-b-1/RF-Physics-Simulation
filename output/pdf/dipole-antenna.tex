@@ -540,4 +540,325 @@ The current and charge distributions serve as sources of the electromagnetic
 field. A disturbance at a point on the wire takes a time \(R/c\) to reach
 an observer a distance \(R\) from that point.
 
+\clearpage
+\section{Electromagnetic potentials and finite propagation speed}
+
+Equations~\eqref{eq:trial} and~\eqref{eq:charge} specify the current and
+charge along the dipole for a given feed current. To calculate the fields
+they produce, we first consider a general distribution of charge
+\(\rho(\mathbf r,t)\) and current \(\mathbf J(\mathbf r,t)\) in free space.
+We will then specialize the result to the wire.
+
+\subsection{The scalar and vector potentials}
+
+Two of Maxwell's equations contain no explicit source terms. We can
+satisfy both by expressing the fields in terms of a scalar function
+\(\Phi\) and a vector function \(\mathbf A\). The other two equations
+will then determine how the sources enter the calculation.
+
+Gauss's law for magnetism, Eq.~\eqref{eq:gauss-b}, gives
+\(\nabla\cdot\mathbf B=0\). A divergence-free field defined throughout
+space can be expressed as the curl of a \emph{vector potential}~\(\mathbf A\),
+\begin{equation}
+  \boxed{\mathbf B=\nabla\times\mathbf A.}
+  \label{eq:magnetic-potential}
+\end{equation}
+The divergence of a curl vanishes identically. Substitution into
+Faraday's law, Eq.~\eqref{eq:faraday}, gives
+\[
+  \nabla\times\mathbf E=-\frac{\partial}{\partial t}
+  (\nabla\times\mathbf A),\qquad
+  \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=0.
+\]
+By Stokes's theorem the quantity in parentheses has zero circulation
+around every closed path. Its line integral between two points therefore
+depends only on the endpoints. We define the difference in
+\emph{scalar potential} between a fixed reference point \(\mathbf r_0\)
+and \(\mathbf r\) by integrating at a single instant,
+\[
+  \Phi(\mathbf r,t)-\Phi(\mathbf r_0,t)
+  =-\int_{\mathbf r_0}^{\mathbf r}
+  \left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)
+  \cdot d\boldsymbol\ell.
+\]
+Taking the gradient with respect to the upper endpoint gives
+\begin{equation}
+  \boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
+  \label{eq:electric-potential}
+\end{equation}
+For static potentials this reduces to the familiar electrostatic
+result. At radio frequencies the time derivative of \(\mathbf A\)
+also contributes to the electric field.
+
+\textbf{Gauge freedom.} Many pairs of potentials describe the same
+fields. For any sufficiently smooth scalar function \(\chi(\mathbf r,t)\),
+we can make the simultaneous replacements
+\begin{equation}
+  \mathbf A\longrightarrow\mathbf A+\nabla\chi,\qquad
+  \Phi\longrightarrow\Phi-\frac{\partial\chi}{\partial t}.
+  \label{eq:gauge-change}
+\end{equation}
+The added gradient has zero curl, so \(\mathbf B\) is unchanged.
+In \(\mathbf E\) the two extra terms cancel because
+\(\nabla(\partial\chi/\partial t)=\partial(\nabla\chi)/\partial t\).
+This freedom allows us to simplify the equations for the potentials.
+
+\clearpage
+\subsection{The wave equations for the potentials}
+
+Substituting Eq.~\eqref{eq:electric-potential} into Gauss's law for
+electricity, Eq.~\eqref{eq:gauss-e}, gives
+\[
+  \nabla^2\Phi+\frac{\partial}{\partial t}(\nabla\cdot\mathbf A)
+  =-\frac{\rho}{\epsilon_0}.
+\]
+The Amp\`ere--Maxwell law, Eq.~\eqref{eq:ampere}, becomes
+\[
+  \nabla\times(\nabla\times\mathbf A)
+  =\mu_0\mathbf J-\frac{1}{c^2}
+  \left(\nabla\frac{\partial\Phi}{\partial t}
+         +\frac{\partial^2\mathbf A}{\partial t^2}\right),
+\]
+where \(1/c^2=\mu_0\epsilon_0\). Expanding the double curl as
+\(\nabla(\nabla\cdot\mathbf A)-\nabla^2\mathbf A\) and rearranging gives
+\[
+  \nabla^2\mathbf A-\frac{1}{c^2}\frac{\partial^2\mathbf A}{\partial t^2}
+  =-\mu_0\mathbf J+
+  \nabla\underbrace{\left(\nabla\cdot\mathbf A+
+  \frac{1}{c^2}\frac{\partial\Phi}{\partial t}\right)}_{G}.
+\]
+The term \(G\) couples the two potentials. Under the transformation
+in Eq.~\eqref{eq:gauge-change} it changes according to
+\[
+  G\longrightarrow G+\nabla^2\chi
+  -\frac{1}{c^2}\frac{\partial^2\chi}{\partial t^2}.
+\]
+We can set the transformed \(G\) to zero by choosing \(\chi\) to satisfy
+\[
+  \nabla^2\chi-\frac{1}{c^2}\frac{\partial^2\chi}{\partial t^2}=-G.
+\]
+This is a scalar wave equation of the type we solve in the next
+subsection. The resulting condition on the potentials is the
+\emph{Lorenz gauge},
+\begin{equation}
+  \nabla\cdot\mathbf A=-\frac{1}{c^2}\frac{\partial\Phi}{\partial t}.
+  \label{eq:lorenz}
+\end{equation}
+With this choice, Gauss's law and the Amp\`ere--Maxwell law give
+\begin{align}
+  \boxed{\nabla^2\Phi-\frac{1}{c^2}\frac{\partial^2\Phi}{\partial t^2}
+    =-\frac{\rho}{\epsilon_0},} \label{eq:scalar-wave}\\[5pt]
+  \boxed{\nabla^2\mathbf A-\frac{1}{c^2}\frac{\partial^2\mathbf A}{\partial t^2}
+    =-\mu_0\mathbf J.} \label{eq:vector-wave}
+\end{align}
+Each Cartesian component of \(\mathbf A\) obeys the same type of wave
+equation as \(\Phi\). We can therefore solve a single scalar problem
+and use its solution four times.
+
+The speed \(c\) in these equations follows from Maxwell's equations.
+In Eq.~\eqref{eq:current-wave} we made a separate assumption about the
+speed of a current wave along the wire.
+
+\clearpage
+\subsection{The retarded potentials}
+
+Let \(u\) represent \(\Phi\) or one component of \(\mathbf A\), and
+let \(s\) denote the corresponding source, \(\rho/\epsilon_0\) or
+the matching component of \(\mu_0\mathbf J\). We seek the solution of
+\begin{equation}
+  \nabla^2u-\frac{1}{c^2}\frac{\partial^2u}{\partial t^2}=-s.
+  \label{eq:generic-wave}
+\end{equation}
+We first concentrate the source at a single point. Its strength
+\(S(t)\) is the integral of \(s\) over any volume enclosing that point.
+This construction lets us calculate the contribution of one small
+volume of a distributed source.
+
+\textbf{Propagation away from the source.} By spherical symmetry \(u\)
+depends only on time and the distance \(R\) from the point. For \(R>0\)
+the source term vanishes. The radial Laplacian gives
+\[
+  \nabla^2u=\frac{1}{R^2}\frac{\partial}{\partial R}
+  \left(R^2\frac{\partial u}{\partial R}\right)
+  =\frac{1}{R}\frac{\partial^2(Ru)}{\partial R^2}.
+\]
+Multiplying Eq.~\eqref{eq:generic-wave} by \(R\) therefore gives a
+one-dimensional wave equation for \(w=Ru\),
+\[
+  \frac{\partial^2w}{\partial R^2}
+  -\frac{1}{c^2}\frac{\partial^2w}{\partial t^2}=0.
+\]
+Introduce the coordinates \(\xi=t-R/c\) and \(\eta=t+R/c\).
+By the chain rule,
+\[
+  \frac{\partial}{\partial R}=\frac{1}{c}
+  \left(\frac{\partial}{\partial\eta}-\frac{\partial}{\partial\xi}\right),
+  \qquad
+  \frac{\partial}{\partial t}=\frac{\partial}{\partial\xi}
+    +\frac{\partial}{\partial\eta}.
+\]
+On substitution the pure second derivatives cancel, leaving
+\(\partial^2w/(\partial\xi\,\partial\eta)=0\).
+Integrating once in each variable gives \(w=F_1(\xi)+F_2(\eta)\).
+A fixed value of \(\xi\) travels outwards at speed \(c\), while a fixed
+value of \(\eta\) travels inwards. With no incoming wave we retain
+only \(u=F_1(t-R/c)/R\).
+
+\textbf{Amplitude at the source.} Integrate Eq.~\eqref{eq:generic-wave}
+over a ball of radius \(b\) centered on the source. The divergence
+theorem converts the Laplacian into a surface integral,
+\[
+  4\pi b^2\left.\frac{\partial u}{\partial R}\right|_{R=b}
+  -\frac{4\pi}{c^2}\int_0^b R F_1''(t-R/c)\,dR=-S(t).
+\]
+For a smooth waveform the integral vanishes as \(b\) tends to zero.
+The surface term is
+\[
+  -4\pi\left[F_1(t-b/c)+\frac{b}{c}F_1'(t-b/c)\right]
+  \longrightarrow -4\pi F_1(t).
+\]
+Thus \(4\pi F_1(t)=S(t)\), and the outgoing solution is
+\begin{equation}
+  \boxed{u(R,t)=\frac{S(t-R/c)}{4\pi R}.}
+  \label{eq:point-wave}
+\end{equation}
+
+\clearpage
+\textbf{Superposition of source elements.} Let \(\mathbf r'\) locate
+a small source volume \(dV'\) and let \(\mathbf r\) locate the observer.
+The distance between them and the corresponding \emph{retarded time} are
+\begin{equation}
+  R=|\mathbf r-\mathbf r'|,\qquad t_r=t-\frac{R}{c}.
+  \label{eq:retarded-time}
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+  \coordinate (O) at (0,0);
+  \coordinate (S) at (2.55,2.65);
+  \coordinate (P) at (8.65,1.25);
+  \filldraw[fill=accent!10,draw=accent!45]
+    (1.23,2.24) .. controls (1.40,3.07) and (2.09,3.32) .. (2.83,3.19)
+    .. controls (3.85,3.04) and (3.78,2.07) .. (3.02,1.95)
+    .. controls (2.19,1.84) and (1.10,1.53) .. cycle;
+  \draw[ink,->,thick] (O) -- node[left=3pt] {\(\mathbf r'\)} (S);
+  \draw[ink,->,thick] (O) -- node[below=3pt] {\(\mathbf r\)} (P);
+  \draw[accent,->,very thick] (S) -- node[above=4pt,sloped]
+    {\(\mathbf r-\mathbf r'\)} node[below=4pt,sloped]
+    {Distance \(R\)} (P);
+  \fill[ink] (O) circle (1.6pt) node[below] {Origin};
+  \fill[accent] (S) circle (2.5pt) node[above=2pt] {\(dV'\)};
+  \fill[ink] (P) circle (1.8pt) node[right=3pt,align=left] {Observer\\at \(t\)};
+  \node[accent] at (2.42,3.56) {Source at \(t_r\)};
+\end{tikzpicture}
+\end{center}
+
+The element contributes \(s(\mathbf r',t_r)\,dV'/(4\pi R)\) to \(u\)
+at time \(t\). Equation~\eqref{eq:generic-wave} is linear, so we can
+add the contributions from all source elements. Substituting the sources
+from Eqs.~\eqref{eq:scalar-wave} and~\eqref{eq:vector-wave} gives the
+\href{https://www.feynmanlectures.caltech.edu/II_21.html}{\emph{retarded potentials}},
+\begin{align}
+  \boxed{\Phi(\mathbf r,t)=\frac{1}{4\pi\epsilon_0}
+    \int\frac{\rho(\mathbf r',t-R/c)}{R}\,dV',}
+    \label{eq:retarded-phi}\\[6pt]
+  \boxed{\mathbf A(\mathbf r,t)=\frac{\mu_0}{4\pi}
+    \int\frac{\mathbf J(\mathbf r',t-R/c)}{R}\,dV'.}
+    \label{eq:retarded-a}
+\end{align}
+Each integral extends over all sources. The observation time \(t\)
+is fixed throughout the integration. The source time \(t_r\) varies
+with position through \(R\). For a stationary charge distribution
+the time argument drops out and Eq.~\eqref{eq:retarded-phi} reduces
+to the electrostatic potential.
+
+For example, at \(100\,\mathrm{MHz}\) one period is \(10\,\mathrm{ns}\).
+For a source element \(0.75\,\mathrm m\) from the observer the travel
+time is approximately \(2.5\,\mathrm{ns}\). Its contribution to the
+potential at the observer lags the source by a quarter cycle.
+
+\textbf{Consistency with charge conservation.} The two solutions
+must also satisfy the Lorenz gauge. Taking the divergence of
+Eq.~\eqref{eq:vector-wave} and adding \(1/c^2\) times the time derivative
+of Eq.~\eqref{eq:scalar-wave} gives
+\[
+  \nabla^2G-\frac{1}{c^2}\frac{\partial^2G}{\partial t^2}
+  =-\mu_0\left(\nabla\cdot\mathbf J+\frac{\partial\rho}{\partial t}\right)=0.
+\]
+The final equality follows from charge conservation,
+Eq.~\eqref{eq:continuity}. There is no source for \(G\). With the
+retarded solution and no independent free wave, \(G=0\), as required.
+
+\clearpage
+\subsection{Application to the thin-wire dipole}
+
+Let the observer be at a distance \(r\) from the feed and at a polar
+angle \(\theta\) measured from the positive \(z\)-axis. A source element
+at height \(z'\) is a distance
+\begin{equation}
+  R(z')=|\mathbf r-z'\hat{\mathbf z}|
+  =\sqrt{r^2+z'^2-2rz'\cos\theta}
+  \label{eq:wire-distance}
+\end{equation}
+from the observer. The distance \(r\) is fixed, whereas \(R(z')\)
+varies along the antenna.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+  \coordinate (O) at (0,0);
+  \coordinate (S) at (0,0.92);
+  \coordinate (P) at (6.6,1.88);
+  \draw[muted,->] (0,-1.30) -- (0,1.93) node[above] {\(z\)};
+  \draw[ink,line width=2.3pt] (0,-1.30) -- (0,-0.09) (0,0.09) -- (0,1.30);
+  \draw[ink,->,thick] (O) -- node[pos=0.54,below=3pt] {\(r\)} (P);
+  \draw[accent,->,very thick] (S) -- node[midway,above=2pt] {\(R(z')\)} (P);
+  \draw[muted] (0,0.63) arc[start angle=90,end angle=15.90,radius=0.63cm];
+  \node at (0.71,0.70) {\(\theta\)};
+  \node[left=4pt] at (O) {Feed};
+  \fill[accent] (S) circle (2.5pt) node[left=4pt] {Source at \(z'\)};
+  \fill[ink] (P) circle (1.8pt) node[right=3pt] {Observer};
+\end{tikzpicture}
+\end{center}
+
+For an observer many wire radii from the metal, the variation in
+\(1/R\) across a cross section is small. Since \(a\ll\lambda\), the
+corresponding difference in propagation phase is also small. We can
+therefore use the distance to the axis for the entire cross section.
+Integrating the densities over its area gives
+\[
+  \int \rho\,dA'=q(z',t_r),\qquad
+  \int \mathbf J\,dA'\simeq\hat{\mathbf z}\,I(z',t_r),
+\]
+where we retain the axial current. Writing \(dV'=dA'\,dz'\) in
+Eqs.~\eqref{eq:retarded-phi} and~\eqref{eq:retarded-a} gives
+\begin{align}
+  \boxed{\Phi(\mathbf r,t)\simeq\frac{1}{4\pi\epsilon_0}
+    \int_{-L/2}^{L/2}\frac{q(z',t-R(z')/c)}{R(z')}\,dz',}
+    \label{eq:wire-phi}\\[6pt]
+  \boxed{\mathbf A(\mathbf r,t)\simeq\frac{\mu_0\hat{\mathbf z}}{4\pi}
+    \int_{-L/2}^{L/2}\frac{I(z',t-R(z')/c)}{R(z')}\,dz'.}
+    \label{eq:wire-a}
+\end{align}
+The full dependence of \(R\) on \(z'\) remains in both expressions.
+We have made no far-field approximation.
+
+\textbf{Propagation phase.} Evaluating Eq.~\eqref{eq:trial} at the
+retarded time gives
+\[
+  I(z',t_r)\simeq I_0\cos\!\left(\frac{\pi z'}{L}\right)
+  \cos\!\left(\omega t+\phi-kR(z')\right),\qquad k=\frac{\omega}{c}.
+\]
+Consider equal lengths of wire at \(z'=+L/4\) and \(z'=-L/4\).
+Their currents are equal at every common instant. In the plane
+\(\theta=\pi/2\) their distances to the observer are equal, so their
+contributions to \(\mathbf A\) arrive in phase. For an observer on the
+positive axis beyond the upper tip, the lower element is farther away
+by \(L/2=\lambda/4\). Its contribution lags by a quarter cycle.
+
+In the plane \(\theta=\pi/2\) the charges at opposite heights cancel
+in pairs in Eq.~\eqref{eq:wire-phi}, giving \(\Phi=0\). The potential
+can still vary perpendicular to this plane. To calculate \(\mathbf E\)
+there we must take the gradient in Eq.~\eqref{eq:electric-potential}
+before setting \(\theta=\pi/2\).
+
 \end{document}

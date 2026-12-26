@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Current and charge in a driven dipole</title>
+<style>
+:root{--foreground:#152a3c;--background:#fff;--muted-foreground:#516678;--viz-series-1:#1470be;--viz-series-2:#c2510d}
+body{max-width:960px;margin:4vh auto;padding:16px;font:16px/1.45 system-ui;color:var(--foreground);background:var(--background)}
+.viz-row,.viz-controls,.form-label{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.viz-row{justify-content:space-between}.form-label{flex:1}input{flex:1}
+.btn,select{padding:6px 12px;font:inherit}.text-small{font-size:14px}.text-muted{color:var(--muted-foreground)}
+.tabular-nums{font-variant-numeric:tabular-nums}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<body>
+<div id="wire-balance">
+  <style>
+    #wire-balance {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+    #wire-balance svg.rf-section {width:100%;height:284px;display:block;font:12px system-ui,sans-serif;font-variant-numeric:tabular-nums;fill:var(--foreground)}
+    #wire-balance .rf-section .lead {stroke:var(--muted-foreground);stroke-width:1;stroke-dasharray:3 4;opacity:.62}
+    #wire-balance .rf-section .strong {font-size:14px;font-weight:500}
+  </style>
+  <div class="viz-row"><strong>Charge on a 25 mm section</strong><span class="text-small text-muted">100 MHz · 1 V peak</span></div>
+  <svg class="rf-section" role="img" aria-label="Dipole laid horizontally with a magnified segment. The arrows show conventional current at each boundary."></svg>
+  <div class="viz-controls">
+    <label class="form-label">Time <span id="qf-t" class="tabular-nums"></span>
+      <input class="form-range" type="range" min="0" max="10" step=".01" value="0" id="qf-time">
+    </label>
+    <label class="form-label">Above feed <span id="qf-s" class="tabular-nums"></span>
+      <input class="form-range" type="range" min="0" max="29" step="1" value="15" id="qf-segment">
+    </label>
+  </div>
+  <div class="viz-row">
+    <button type="button" class="btn" id="qf-play">Play</button>
+    <span class="text-small tabular-nums" id="qf-values"></span>
+  </div>
+  <div id="qf-alt" class="sr-only" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('wire-balance'), get=s=>root.querySelector(s);
+  const svg=get('.rf-section'),time=get('#qf-time'),section=get('#qf-segment'),play=get('#qf-play');
+  // Complex peak currents (mA) above the feed from dipole.solve(100).
+  const data=[[9.202856219,-5.168468016],[9.19114277,-5.324596927],[9.156030088,-5.398586438],[9.097601023,-5.44821535],[9.01599328,-5.474332218],[8.911398826,-5.479086692],[8.784063067,-5.463491953],[8.634283761,-5.428228936],[8.462409672,-5.373808499],[8.268838927,-5.300660353],[8.05401707,-5.209177485],[7.818434745,-5.099740706],[7.562624983,-4.972732638],[7.287160007,-4.828545634],[6.992647451,-4.667585885],[6.67972586,-4.490274884],[6.34905924,-4.297048837],[6.001330381,-4.088356231],[5.637232457,-3.864653486],[5.257458221,-3.626398354],[4.862685637,-3.374040331],[4.453558113,-3.108006767],[4.0306561,-2.828682366],[3.594454302,-2.536377801],[3.145253323,-2.231279192],[2.683063021,-1.913361635],[2.207379245,-1.582223651],[1.716778779,-1.236786716],[1.207091688,-0.873947706],[0.67623119,-0.492107889],[0,0]];
+  const omega=2*Math.PI/10, tint='var(--viz-series-1)', accent='var(--viz-series-2)';
+  const ink='var(--foreground)',paper='var(--background)',soft='var(--muted-foreground)';
+  const fmt=(v,p=3)=>{const n=Number(v.toFixed(p));return (n<0?'−':n>0?'+':'')+Math.abs(n).toFixed(p)};
+  let running=false,raf,last;
+  function draw(){
+    const w=svg.clientWidth;if(!w)return;
+    const k=section.valueAsNumber, t=time.valueAsNumber,c=Math.cos(omega*t),s=Math.sin(omega*t);
+    const I=data.map(([a,b])=>a*c-b*s);
+    // Charge in pC from dQ/dt = I_lower - I_upper, t in ns.
+    const Q=data.map(([a,b])=>(a*s+b*c)/omega);
+    const charge=Q[k]-Q[k+1],rate=I[k]-I[k+1];
+    const mid=w/2,dx=(mid-23)/30,x=mid+15+dx*k,box=Math.min(w*.22,95);
+    let out='';
+    function label(x,y,str,cls='',color=ink){
+      out+='<text text-anchor="middle" x="'+x+'" y="'+y+'" class="'+cls+'" fill="'+color+'">'+str+'</text>';
+    }
+    function line(x,y,X,Y,color=ink,width=1,cls=''){
+      out+='<line x1="'+x+'" x2="'+X+'" y1="'+y+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+width+'" class="'+cls+'"/>';
+    }
+    function arrow(X,sign,v){
+      const center=(X+(sign<0?5:w-5))/2;
+      const len=Math.min((w/2-box-15)*.81,88);
+      if(Math.abs(v)>.00049){
+        let a=center-Math.sign(v)*len/2,b=2*center-a;
+        line(a,173,b,173,tint,2.5);
+        for(const dy of [-6,6])line(b-7*Math.sign(v),173+dy,b,173,tint,2.5);
+      }
+      label(center,132,sign<0?'Lower face':'Upper face');
+      label(center,154,Math.abs(v).toFixed(3)+' mA',w>400?'strong':'');
+    }
+    label(mid/2,16,'Lower arm');label(mid,16,'Feed');label(1.5*mid,16,'Upper arm');
+    label(mid/2,37,fmt(-Q[0],2)+' pC','strong');label(1.5*mid,37,fmt(Q[0],2)+' pC','strong');
+    for(const sign of [-1,1]){
+      const start=mid+sign*15;
+      line(start,58,start+sign*30*dx,58,'color-mix(in srgb,var(--foreground) 15%,var(--background))',15);
+      for(let j=0;j<30;j++){
+        const q=sign*(Q[j]-Q[j+1]), pct=100*Math.min(1,Math.abs(q)/1.34);
+        line(start+sign*j*dx,58,start+sign*(j+1)*dx,58,'color-mix(in srgb,'+(q>0?accent:tint)+' '+pct+'%, transparent)',15);
+      }
+      const groups=w<430?5:10;
+      for(let b=0;b<groups;b++){
+        const j=Math.floor((b+.5)*30/groups),q=sign*(Q[j]-Q[j+1]);
+        if(Math.abs(q)>.02)label(start+sign*(b+.5)*30*dx,62,q>0?'+':'−');
+      }
+    }
+    out+='<circle cx="'+mid+'" cy="58" r="12" fill="'+paper+'" stroke="'+ink+'"/>';
+    label(mid,62,'∿','strong');
+    out+='<rect x="'+(x-1)+'" y="47" width="'+(dx+2)+'" height="22" fill="none" stroke="'+ink+'" stroke-width="2"/>';
+    line(x,70,mid-box,110,soft,1,'lead');line(x+dx,70,mid+box,110,soft,1,'lead');
+    out+='<rect x="'+(mid-box)+'" y="110" rx="4" width="'+(2*box)+'" height="88" fill="color-mix(in srgb,'+(charge>0?accent:tint)+' 14%,var(--background))" stroke="'+soft+'"/>';
+    label(mid,134,'Net charge');label(mid,158,fmt(charge)+' pC','strong');
+    label(mid,181,'25 mm');
+    arrow(mid-box,-1,I[k]);arrow(mid+box,1,I[k+1]);
+    label(mid,225,'Rate of change of charge');
+    label(mid,245,fmt(rate)+' pC/ns','strong');
+    const count=Math.abs(charge)*1e-12/1.602176634e-19;
+    label(mid,272,'≈ '+count.toLocaleString('en-US',{maximumSignificantDigits:3})+(charge<0?' excess electrons':' missing electrons'));
+    svg.innerHTML=out;
+    get('#qf-t').textContent=t.toFixed(2)+' ns';get('#qf-s').textContent=25*k+'–'+25*(k+1)+' mm';
+    get('#qf-values').textContent='Feed voltage '+fmt(c,2)+' V  ·  Current '+fmt(I[0],2)+' mA';
+  }
+  function save(){
+    get('#qf-alt').textContent=svg.textContent;
+    window.openai?.setWidgetState?.({modelContent:{time_ns:time.valueAsNumber,section_index:section.valueAsNumber},privateContent:null}).catch(()=>{});
+  }
+  function restore(obj){
+    const m=obj?.modelContent;
+    if(Number.isFinite(m?.time_ns)&&m.time_ns>=0&&m.time_ns<=10)time.value=m.time_ns;
+    if(Number.isInteger(m?.section_index)&&m.section_index>=0&&m.section_index<30)section.value=m.section_index;
+    draw();
+  }
+  function stop(){running=false;cancelAnimationFrame(raf);play.textContent='Play'}
+  function frame(now){
+    if(!running)return;
+    if(now-last>40){time.value=(time.valueAsNumber+Math.min(100,now-last)/1000)%10;last=now;draw()}
+    raf=requestAnimationFrame(frame);
+  }
+  play.onclick=()=>{if(running){stop();save();return}running=true;play.textContent='Pause';last=performance.now();raf=requestAnimationFrame(frame)};
+  time.oninput=()=>{stop();draw()};section.oninput=draw;time.onchange=section.onchange=save;
+  window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));
+  new ResizeObserver(draw).observe(svg);
+  restore(window.openai?.widgetState);
+})();
+</script>
+</body></html>

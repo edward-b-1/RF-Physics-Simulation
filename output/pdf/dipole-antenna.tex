@@ -65,8 +65,8 @@ across an infinitesimal gap at the center. The total length of the dipole is~\(L
 \end{tikzpicture}
 \end{center}
 
-We will first assume a sinusoidal current distribution along the wire and derive
-analytical expressions for the fields it produces. We will then ask what
+We will first use a simple wave model to derive an approximate current
+distribution and calculate the fields it produces. We will then ask what
 current actually flows for a given applied voltage. To answer this question,
 we will apply the boundary conditions at the wire surface
 and solve the resulting integral equation numerically where necessary.
@@ -326,74 +326,153 @@ knowing how the charge is distributed along the arm.
 \clearpage
 \section{An approximate current for a half-wave dipole}
 
-We now choose \(L=\lambda/2\). Each arm is one quarter of a free-space
-wavelength long. We know the drive frequency and where the current must
-vanish. What shape should we expect between the feed and the tips?
+Suppose we know the feed current and know that the current vanishes at
+the tips. Can we predict the current halfway along an arm? We will see
+what the constraints allow and what a wave model adds.
 
-\subsection{A convenient assumption}
+\subsection{Constraints on the current}
 
-Imagine two sinusoidal current waves of equal amplitude travelling in
-opposite directions at speed \(c\). This is a simple model of an outgoing
-wave and its reflection at an open end. Write \(k=2\pi/\lambda=\omega/c\)
-and let \(\theta=\omega t+\phi\). Adding the two waves gives
+The driving frequency fixes the time dependence. In sinusoidal steady
+state the most general current at that frequency is
 \[
-  \frac{I_0}{2}\cos(\theta-kz)+\frac{I_0}{2}\cos(\theta+kz)
-     = I_0\cos(kz)\cos\theta .
+  I(z,t)=A(z)\cos(\omega t)+B(z)\sin(\omega t).
 \]
-At either tip \(kz=\pm\pi/2\), so the two contributions cancel at all
-times. At the feed they add. We therefore adopt the following
-standing-wave approximation for the dipole current.
+The two coefficients allow both amplitude and phase to vary with position.
+We now make a simplifying assumption. The current at each point is a
+fixed real multiple of the feed current, so all points with nonzero
+amplitude pass through zero together. We write
+\begin{equation}
+  I(z,t)=i(t)F(z),\qquad i(t)=I_0\cos(\omega t+\phi),
+  \label{eq:separate}
+\end{equation}
+where \(F(z)\) is the dimensionless current profile. The feed and tip
+conditions in Eq.~\eqref{eq:wire-ends} and symmetry in
+Eq.~\eqref{eq:wire-parity} require
+\begin{equation}
+  F(0)=1,\qquad F(\pm L/2)=0,\qquad F(-z)=F(z).
+  \label{eq:profile-conditions}
+\end{equation}
+If \(F\) is smooth across the feed, symmetry also gives \(F'(0)=0\).
+We will make that smoothness assumption explicit in the wave model.
+
+\subsection{Why the constraints leave many possible profiles}
+
+Let \(x=2z/L\), so that the tips lie at \(x=\pm1\). Each curve below
+satisfies all three conditions in Eq.~\eqref{eq:profile-conditions}.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth,
+  cosine/.style={accent,very thick},
+  parabola/.style={ink,thick,dash pattern=on 5pt off 2.5pt},
+  quartic/.style={draw=orange!75!black,thick},
+  squared/.style={draw=violet!75!black,very thick,densely dotted}]
+  \foreach \x/\lab in {-4/{-1},-2/{-1/2},0/{0},2/{1/2},4/{1}} {
+    \draw[muted!30] (\x,0) -- (\x,2.35);
+    \node[below] at (\x,0) {\(\lab\)};
+  }
+  \foreach \y/\lab in {0/0,1.175/{1/2},2.35/1}{
+    \draw[muted!30] (-4,\y) -- (4,\y);
+    \node[left] at (-4.03,\y) {\(\lab\)};
+  }
+  \draw[muted,->] (-4,0) -- (4.37,0) node[right] {\(x\)};
+  \node[rotate=90] at (-5.22,1.175) {\(F(z)\)};
+  \draw[quartic,domain=-4:4,samples=121] plot (\x,{2.35*(1-(\x/4)^4)});
+  \draw[parabola,domain=-4:4,samples=121] plot (\x,{2.35*(1-(\x/4)^2)});
+  \draw[cosine,domain=-4:4,samples=121] plot (\x,{2.35*cos(22.5*\x)});
+  \draw[squared,domain=-4:4,samples=121] plot (\x,{2.35*cos(22.5*\x)^2});
+  \draw[quartic] (5.18,2.2) -- (6.08,2.2) node[right,ink] {\(1-x^4\)};
+  \draw[parabola] (5.18,1.53) -- (6.08,1.53) node[right,ink] {\(1-x^2\)};
+  \draw[cosine] (5.18,.86) -- (6.08,.86) node[right,ink] {\(\cos(\pi x/2)\)};
+  \draw[squared] (5.18,.19) -- (6.08,.19) node[right,ink] {\(\cos^2(\pi x/2)\)};
+\end{tikzpicture}
+\end{center}
+
+Halfway along the upper arm, \(z=L/4\) and \(x=1/2\). The quartic
+predicts \(0.9375\,i(t)\), the parabola \(0.75\,i(t)\), the cosine
+about \(0.707\,i(t)\), and the squared cosine \(0.50\,i(t)\).
+
+Can conservation of charge choose between them? Substituting
+Eq.~\eqref{eq:separate} into Eq.~\eqref{eq:line} and integrating in
+time with zero mean charge gives
+\begin{equation}
+  q(z,t)=-\frac{I_0}{\omega}F'(z)\sin(\omega t+\phi).
+  \label{eq:profile-charge}
+\end{equation}
+Each profile therefore has its own compatible charge distribution.
+For example, the parabola gives a charge density proportional to \(z\).
+Continuity tells us how charge follows from a given current. We still
+need a physical reason to choose the current itself.
+
+\clearpage
+\subsection{The one-dimensional wave approximation}
+
+An open tip must carry zero axial current. A simple way to achieve this
+is for an outgoing current wave and a reflected wave to cancel at the tip.
+We model their superposition as a standing wave on a uniform line, with
+each wave travelling at the free-space speed \(c\). In this model
+\begin{equation}
+  \frac{\partial^2 I}{\partial z^2}
+  =\frac{1}{c^2}\frac{\partial^2 I}{\partial t^2}.
+  \label{eq:current-wave}
+\end{equation}
+This is the extra assumption. Maxwell's equations give a wave equation
+for fields in empty space. Applying a one-dimensional wave equation
+to the current on a radiating wire requires a separate approximation.
+
+\subsection{Solving for the spatial profile}
+
+Substitute \(I(z,t)=i(t)F(z)\) into Eq.~\eqref{eq:current-wave}.
+Since \(d^2i/dt^2=-\omega^2 i(t)\), we obtain
+\[
+  i(t)F''(z)=-\frac{\omega^2}{c^2}i(t)F(z).
+\]
+The equality must hold over the entire cycle. Matching the coefficients
+of \(i(t)\) gives
+\begin{equation}
+  F''(z)+k^2 F(z)=0,\qquad k=\frac{\omega}{c}=\frac{2\pi}{\lambda}.
+  \label{eq:profile-ode}
+\end{equation}
+The parabola fails this test. Its second derivative \(F''=-8/L^2\) is
+constant, whereas Eq.~\eqref{eq:profile-ode} requires \(F''\) to vary
+in proportion to the local value of \(F\).
+
+The general solution is \(F(z)=C\cos(kz)+D\sin(kz)\). We approximate
+the two arms by one smooth standing wave across the idealized feed.
+Even symmetry then gives \(D=0\), and \(F(0)=1\) gives \(C=1\).
+The open tips require
+\[
+  \cos(kL/2)=0,\qquad kL/2=(2n+1)\pi/2,\quad n=0,1,2,\ldots
+\]
+The lowest mode has \(kL=\pi\), so \(L=\lambda/2\). Its profile
+\(F(z)=\cos(\pi z/L)\) is positive between the tips, so the current
+has the same phase throughout the interior. We obtain
 \begin{equation}
   \boxed{I(z,t)\simeq I_0\cos\!\left(\frac{\pi z}{L}\right)
            \cos(\omega t+\phi).}
   \label{eq:trial}
 \end{equation}
 
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
-  \foreach \x/\lab in {-5.5/{-L/2},-2.75/{-L/4},0/{0},2.75/{L/4},5.5/{L/2}} {
-    \draw[muted!35,dashed] (\x,0) -- (\x,1.9);
-    \node[below] at (\x,-.08) {\(\lab\)};
-  }
-  \draw[muted!55] (-5.5,1.9) -- (5.5,1.9);
-  \node[left] at (-5.6,1.9) {\(I_0\)};
-  \draw[muted,->] (-5.85,0) -- (6.05,0) node[right] {\(z\)};
-  \draw[accent,very thick,domain=-5.5:5.5,samples=101] plot (\x,{1.9*cos(180*\x/11)});
-  \foreach \x/\y in {-5.5/0,0/1.9,5.5/0}
-    \fill[accent] (\x,\y) circle (2pt);
-\end{tikzpicture}
-
-{\small\color{muted}Current at the instant of peak positive feed current.
-Halfway along each arm it is \(I_0/\sqrt{2}\).}
-\end{center}
-
-\subsection{How much can we trust this shape?}
+\subsection{What the approximation can predict}
 
 For a thin, straight dipole near its first resonance, the
 \href{https://jontallen.ece.illinois.edu/Public/BOOKS/Balanis-AntennaTheoryAnalysis_Design3rdEd.05.pdf#page=32}{\emph{sinusoidal approximation}}
-captures the broad maximum near the feed and the decrease towards the
-tips. But symmetry and the open ends alone cannot select the cosine.
-The parabola \(I(z,t)=i(t)(1-4z^2/L^2)\) satisfies the same conditions.
-Halfway along an arm it predicts \(0.75\,i(t)\), whereas the cosine
-predicts about \(0.707\,i(t)\).
+captures the broad maximum near the feed and the fall towards the tips.
+The half-wave condition selects the lowest smooth, even mode of our
+model. A driven dipole can carry current at other frequencies, and its
+exact resonance need not occur at \(L=\lambda/2\).
 
-A radiating wire has a finite radius, a feed gap and end faces. The
-electric fields near these features can change the local slope of the
-current. The phase can also vary with position. Equation~\eqref{eq:trial}
-assumes a common phase along the wire. It leaves the peak feed current
-\(I_0\) and its phase \(\phi\) relative to the applied voltage unknown.
-
-In Part~II we can test this choice by solving for the current driven by
-a known voltage. At each position we can compare the amplitude relative
-to the feed with \(\cos(\pi z/L)\) and check how much the phase differs
-from the feed phase wherever the current is nonzero.
+We have yet to calculate \(I_0\) and \(\phi\) from the applied voltage.
+In Part~II we can solve the driven problem with the wire radius, feed
+and radiation included. We can then test the predicted amplitude ratio
+\(1/\sqrt{2}\) halfway along each arm and check whether the phase stays
+constant along the wire wherever the current is nonzero.
 
 \clearpage
 \section{The charge distribution implied by the current}
 
-Once we choose a current profile, conservation of charge fixes the
-time-varying charge distribution. Substitution of Eq.~\eqref{eq:trial}
-into Eq.~\eqref{eq:line} gives
+We can now apply Eq.~\eqref{eq:profile-charge} to the cosine profile.
+To see where the sign and phase come from, start with the continuity
+equation. Substitution of Eq.~\eqref{eq:trial} into Eq.~\eqref{eq:line} gives
 \[
   \frac{\partial q}{\partial t}\simeq
   \frac{\pi I_0}{L}\sin\!\left(\frac{\pi z}{L}\right)\cos(\omega t+\phi).
@@ -432,7 +511,7 @@ on the two arms ensure that the total charge vanishes at every instant.
     \fill[accent] (\x,\y) circle (2pt);
 \end{tikzpicture}
 
-{\small\color{muted}Line charge a quarter-cycle after the current plot on the preceding page.\\
+{\small\color{muted}Line charge a quarter-cycle after the positive peak of the feed current.\\
 At this instant the assumed current vanishes everywhere.}
 \end{center}
 

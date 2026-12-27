@@ -551,53 +551,47 @@ We will then specialize the result to the wire.
 
 \subsection{The scalar and vector potentials}
 
-Two of Maxwell's equations contain no explicit source terms. We can
-satisfy both by expressing the fields in terms of a scalar function
-\(\Phi\) and a vector function \(\mathbf A\). The other two equations
-will then determine how the sources enter the calculation.
+To satisfy Gauss's law for magnetism and Faraday's law, we use two
+consequences of the Poincar\'e lemma (Appendix~\ref{app:poincare}).
+Both hold at each fixed time for smooth fields on a contractible open
+region of space.
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item A vector field with zero divergence is the curl of a vector field.
+  \item A vector field with zero curl is the gradient of a scalar field.
+\end{itemize}
 
 Gauss's law for magnetism, Eq.~\eqref{eq:gauss-b}, gives
-\(\nabla\cdot\mathbf B=0\). A divergence-free field defined throughout
-space can be expressed as the curl of a \emph{vector potential}~\(\mathbf A\),
+\(\nabla\cdot\mathbf B=0\). By the first result, there exists a
+\emph{vector potential} \(\mathbf A\) such that
 \begin{equation}
   \boxed{\mathbf B=\nabla\times\mathbf A.}
   \label{eq:magnetic-potential}
 \end{equation}
-The divergence of a curl vanishes identically. Substitution into
-Faraday's law, Eq.~\eqref{eq:faraday}, gives
+Substituting into Faraday's law, Eq.~\eqref{eq:faraday}, gives
 \[
   \nabla\times\mathbf E=-\frac{\partial}{\partial t}
-  (\nabla\times\mathbf A),\qquad
-  \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=0.
+  (\nabla\times\mathbf A).
 \]
-At fixed \(t\), let \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\).
-Stokes' theorem states that
+Interchanging the spatial and temporal derivatives and rearranging gives
 \[
-  \oint_{\partial S}\mathbf F\cdot d\boldsymbol\ell
-  =\iint_S(\nabla\times\mathbf F)\cdot d\mathbf S.
+  \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)
+  =\mathbf 0.
 \]
-Here \(\nabla\times\mathbf F=0\) by Faraday's law, so both integrals
-vanish. Thus \(\mathbf F\) is conservative in our simply connected
-region. The \emph{gradient theorem} gives
+The quantity in parentheses has zero curl. By the second result, we
+can write it as the negative gradient of a \emph{scalar potential} \(\Phi\),
 \[
-  \int_{\mathbf r_0}^{\mathbf r}\nabla\Phi\cdot d\boldsymbol\ell
-  =\Phi(\mathbf r,t)-\Phi(\mathbf r_0,t).
+  \mathbf E+\frac{\partial\mathbf A}{\partial t}=-\nabla\Phi.
 \]
-We define the \emph{scalar potential} with the conventional minus sign,
-\[
-  \Phi(\mathbf r,t)-\Phi(\mathbf r_0,t)
-  =-\int_{\mathbf r_0}^{\mathbf r}
-  \left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)
-  \cdot d\boldsymbol\ell.
-\]
-Taking the gradient with respect to the upper endpoint gives
+The minus sign follows the electrostatic convention. Solving for
+\(\mathbf E\) gives
 \begin{equation}
   \boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
   \label{eq:electric-potential}
 \end{equation}
-For static potentials this reduces to the familiar electrostatic
-result. At radio frequencies the time derivative of \(\mathbf A\)
-also contributes to the electric field.
+For any sufficiently smooth choice of \(\mathbf A\) and \(\Phi\), the
+fields in Eqs.~\eqref{eq:magnetic-potential} and~\eqref{eq:electric-potential}
+automatically satisfy Gauss's law for magnetism and Faraday's law.
 
 \textbf{Gauge freedom.} Many pairs of potentials describe the same
 fields. For any sufficiently smooth scalar function \(\chi(\mathbf r,t)\),

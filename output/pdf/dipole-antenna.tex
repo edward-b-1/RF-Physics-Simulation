@@ -556,36 +556,39 @@ satisfy both by expressing the fields in terms of a scalar function
 \(\Phi\) and a vector function \(\mathbf A\). The other two equations
 will then determine how the sources enter the calculation.
 
-Consider the following two mathematical identities
-\[
-  \nabla\cdot(\nabla\times \mathbf{A})=0
-\]
-\[
-  \nabla\times(\nabla\Phi)=0
-\]
-\[
-  \nabla\cdot\mathbf{B}=0 \implies \mathbf{B}=\nabla\times\mathbf{A}
-\]
-\[
-  \nabla\times\mathbf{F}=0 \implies \mathbf{F}=-\nabla\Phi
-\]
+We begin with two vector calculus identities.
+\begin{gather*}
+  \nabla\cdot(\nabla\times\mathbf A)=0,\\
+  \nabla\times(\nabla\Phi)=\mathbf 0.
+\end{gather*}
+For sufficiently smooth fields on a contractible open region of space,
+the Poincar\'e lemma (Appendix~\ref{app:poincare}) establishes the
+converse of each identity.
+\begin{align*}
+  \nabla\cdot\mathbf B=0 &\implies \mathbf B=\nabla\times\mathbf A,\\
+  \nabla\times\mathbf F=\mathbf 0 &\implies \mathbf F=-\nabla\Phi.
+\end{align*}
 
 Gauss's law for magnetism, Eq.~\eqref{eq:gauss-b}, gives
-\(\nabla\cdot\mathbf B=0\). A divergence-free field defined throughout
-space can be expressed as the curl of a \emph{vector potential}~\(\mathbf A\),
+\(\nabla\cdot\mathbf B=0\). By the first implication, there exists a
+\emph{vector potential} \(\mathbf A\) such that
 \begin{equation}
   \boxed{\mathbf B=\nabla\times\mathbf A.}
   \label{eq:magnetic-potential}
 \end{equation}
-The divergence of a curl vanishes identically. Substitution into
-Faraday's law, Eq.~\eqref{eq:faraday}, gives
+Substituting into Faraday's law, Eq.~\eqref{eq:faraday}, gives
 \[
   \nabla\times\mathbf E=-\frac{\partial}{\partial t}
   (\nabla\times\mathbf A),\qquad
-  \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=0.
+  \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=\mathbf 0.
 \]
-
-Taking the gradient with respect to the upper endpoint gives
+The field \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\) has
+zero curl. The second implication gives
+\[
+  \mathbf E+\frac{\partial\mathbf A}{\partial t}=-\nabla\Phi.
+\]
+The minus sign follows the usual convention for the \emph{scalar
+potential} \(\Phi\). Rearranging gives
 \begin{equation}
   \boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
   \label{eq:electric-potential}
@@ -967,7 +970,7 @@ We define the \emph{scalar potential} with the conventional minus sign,
 Taking the gradient with respect to the upper endpoint gives
 \begin{equation}
 	\boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
-	\label{eq:electric-potential}
+	\label{eq:electric-potential-integral}
 \end{equation}
 
 \end{document}

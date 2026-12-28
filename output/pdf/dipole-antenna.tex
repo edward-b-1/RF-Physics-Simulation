@@ -556,59 +556,64 @@ satisfy both by expressing the fields in terms of a scalar function
 \(\Phi\) and a vector function \(\mathbf A\). The other two equations
 will then determine how the sources enter the calculation.
 
-We begin with two vector calculus identities.
-\begin{gather*}
-  \nabla\cdot(\nabla\times\mathbf A)=0,\\
-  \nabla\times(\nabla\Phi)=\mathbf 0.
-\end{gather*}
-For sufficiently smooth fields on a contractible open region of space,
-the Poincar\'e lemma (Appendix~\ref{app:poincare}) establishes the
-converse of each identity.
+For smooth fields, interchanging spatial derivatives gives two identities.
+\[
+  \nabla\cdot(\nabla\times\mathbf A)=0,\qquad
+  \nabla\times(\nabla\psi)=\mathbf 0.
+\]
+At each fixed time, the
+\href{https://www.math.toronto.edu/campesat/ens/1920/poincare.pdf}{\emph{Poincar\'e lemma}}
+gives the converses on any contractible open region, one that can be
+shrunk continuously to a point within itself.
 \begin{align*}
-  \nabla\cdot\mathbf B=0 &\implies \mathbf B=\nabla\times\mathbf A,\\
-  \nabla\times\mathbf F=\mathbf 0 &\implies \mathbf F=-\nabla\Phi.
+  \nabla\cdot\mathbf B=0 &\implies \mathbf B=\nabla\times\mathbf A
+     &&\text{for some vector field \(\mathbf A\)},\\
+  \nabla\times\mathbf F=\mathbf 0 &\implies \mathbf F=\nabla\psi
+     &&\text{for some scalar field \(\psi\)}.
 \end{align*}
 
 Gauss's law for magnetism, Eq.~\eqref{eq:gauss-b}, gives
-\(\nabla\cdot\mathbf B=0\). By the first implication, there exists a
+\(\nabla\cdot\mathbf B=0\). By the first implication there exists a
 \emph{vector potential} \(\mathbf A\) such that
 \begin{equation}
   \boxed{\mathbf B=\nabla\times\mathbf A.}
   \label{eq:magnetic-potential}
 \end{equation}
-Substituting into Faraday's law, Eq.~\eqref{eq:faraday}, gives
+Substitution into Faraday's law, Eq.~\eqref{eq:faraday}, gives
 \[
-  \nabla\times\mathbf E=-\frac{\partial}{\partial t}
-  (\nabla\times\mathbf A),\qquad
-  \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=\mathbf 0.
+  \nabla\times\mathbf E
+  =-\frac{\partial}{\partial t}(\nabla\times\mathbf A)
+  =-\nabla\times\frac{\partial\mathbf A}{\partial t}.
 \]
-The field \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\) has
-zero curl. The second implication gives
+Although \(\mathbf E\) can have a nonzero curl, collecting both terms
+on the left gives a field \(\mathbf F\) with zero curl. The second
+implication then gives
 \[
-  \mathbf E+\frac{\partial\mathbf A}{\partial t}=-\nabla\Phi.
+  \nabla\times\underbrace{\left(\mathbf E+
+  \frac{\partial\mathbf A}{\partial t}\right)}_{\mathbf F}=\mathbf 0
+  \quad\Longrightarrow\quad
+  \mathbf E+\frac{\partial\mathbf A}{\partial t}=\nabla\psi.
 \]
-The minus sign follows the usual convention for the \emph{scalar
-potential} \(\Phi\). Rearranging gives
+With the electrostatic sign convention \(\Phi=-\psi\) for the
+\emph{scalar potential}, we obtain
 \begin{equation}
   \boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
   \label{eq:electric-potential}
 \end{equation}
-For static potentials this reduces to the familiar electrostatic
-result. At radio frequencies the time derivative of \(\mathbf A\)
-also contributes to the electric field.
-
-\textbf{Gauge freedom.} Many pairs of potentials describe the same
-fields. For any sufficiently smooth scalar function \(\chi(\mathbf r,t)\),
-we can make the simultaneous replacements
+\textbf{Gauge freedom.} If \(\mathbf A'\) and \(\mathbf A\) give the same
+magnetic field, the second implication applies to their difference,
+\[
+  \nabla\times(\mathbf A'-\mathbf A)=\mathbf 0
+  \quad\Longrightarrow\quad \mathbf A'=\mathbf A+\nabla\chi.
+\]
+At fixed \(\Phi\) this adds \(-\nabla(\partial\chi/\partial t)\) to
+\(\mathbf E\). For any smooth scalar \(\chi(\mathbf r,t)\), the following
+changes cancel this term and preserve both fields.
 \begin{equation}
-  \mathbf A\longrightarrow\mathbf A+\nabla\chi,\qquad
-  \Phi\longrightarrow\Phi-\frac{\partial\chi}{\partial t}.
+  \mathbf A'=\mathbf A+\nabla\chi,\qquad
+  \Phi'=\Phi-\frac{\partial\chi}{\partial t}.
   \label{eq:gauge-change}
 \end{equation}
-The added gradient has zero curl, so \(\mathbf B\) is unchanged.
-In \(\mathbf E\) the two extra terms cancel because
-\(\nabla(\partial\chi/\partial t)=\partial(\nabla\chi)/\partial t\).
-This freedom allows us to simplify the equations for the potentials.
 
 \clearpage
 \subsection{The wave equations for the potentials}
@@ -870,81 +875,8 @@ before setting \(\theta=\pi/2\).
 
 \clearpage
 \appendix
-% Appendix A is reserved for the separate four-potential proposal.
-\setcounter{section}{1}
-\section{The electromagnetic potentials from the Poincar\'e lemma}
-\label{app:poincare}
-
-We can derive Eqs.~\eqref{eq:magnetic-potential} and~\eqref{eq:electric-potential}
-directly from two of Maxwell's equations. The key step is to establish
-that the required potentials exist.
-
-\textbf{The lemma in three dimensions.} For any smooth scalar field
-\(\psi\) and vector field \(\mathbf V\), the order of spatial
-differentiation can be interchanged. It follows that
-\[
-  \nabla\times(\nabla\psi)=\mathbf 0,\qquad
-  \nabla\cdot(\nabla\times\mathbf V)=0.
-\]
-The \href{https://www.math.toronto.edu/campesat/ens/1920/poincare.pdf}{\emph{Poincar\'e lemma}}
-gives the converse of each identity. For smooth fields on an open
-ball in space, it gives the following implications at each fixed time,
-\[
-  \begin{aligned}
-    \nabla\times\mathbf F=\mathbf 0
-      &\quad\Longrightarrow\quad \mathbf F=\nabla\psi
-      &&\text{for some scalar field \(\psi\)},\\
-    \nabla\cdot\mathbf B=0
-      &\quad\Longrightarrow\quad \mathbf B=\nabla\times\mathbf A
-      &&\text{for some vector field \(\mathbf A\)}.
-  \end{aligned}
-\]
-Both statements also hold throughout any contractible open region,
-one that can be continuously shrunk to a point within itself.
-They apply locally in the vacuum around the dipole, away from the
-idealized sources.
-
-\textbf{The vector potential.} Gauss's law for magnetism,
-Eq.~\eqref{eq:gauss-b}, gives \(\nabla\cdot\mathbf B=0\).
-The second implication therefore gives a vector potential \(\mathbf A\),
-\[
-  \boxed{\mathbf B=\nabla\times\mathbf A.}
-\]
-
-\textbf{The scalar potential.} Substituting this expression into
-Faraday's law, Eq.~\eqref{eq:faraday}, and interchanging the time
-derivative with the curl gives
-\[
-  \nabla\times\mathbf E
-  =-\frac{\partial}{\partial t}(\nabla\times\mathbf A)
-  =-\nabla\times\frac{\partial\mathbf A}{\partial t}.
-\]
-The electric field itself can have a nonzero curl. Moving the term on
-the right to the left identifies the field to which the first
-implication applies,
-\[
-  \nabla\times\underbrace{\left(\mathbf E+
-  \frac{\partial\mathbf A}{\partial t}\right)}_{\mathbf F}=\mathbf 0
-  \quad\Longrightarrow\quad
-  \mathbf E+\frac{\partial\mathbf A}{\partial t}=\nabla\psi.
-\]
-Defining the electric scalar potential by \(\Phi=-\psi\) gives the
-usual electrostatic sign convention and yields
-\[
-  \boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
-\]
-
-\textbf{Gauge freedom.} If \(\mathbf A'\) and \(\mathbf A\) give the same
-magnetic field, their difference has zero curl. Applying the first
-implication again gives
-\[
-  \nabla\times(\mathbf A'-\mathbf A)=\mathbf 0
-  \quad\Longrightarrow\quad \mathbf A'=\mathbf A+\nabla\chi.
-\]
-This adds \(-\nabla(\partial\chi/\partial t)\) to the electric field
-if \(\Phi\) is held fixed. Choosing \(\Phi'=\Phi-\partial\chi/\partial t\)
-cancels that term and recovers Eq.~\eqref{eq:gauge-change}.
-
+% Reserve A for the four-potential and B for the mathematical justification.
+\setcounter{section}{2}
 \section{to use later}
 
 At fixed \(t\), let \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\).

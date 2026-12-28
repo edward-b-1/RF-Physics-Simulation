@@ -556,6 +556,20 @@ satisfy both by expressing the fields in terms of a scalar function
 \(\Phi\) and a vector function \(\mathbf A\). The other two equations
 will then determine how the sources enter the calculation.
 
+Consider the following two mathematical identities
+\[
+  \nabla\cdot(\nabla\times \mathbf{A})=0
+\]
+\[
+  \nabla\times(\nabla\Phi)=0
+\]
+\[
+  \nabla\cdot\mathbf{B}=0 \implies \mathbf{B}=\nabla\times\mathbf{A}
+\]
+\[
+  \nabla\times\mathbf{F}=0 \implies \mathbf{F}=-\nabla\Phi
+\]
+
 Gauss's law for magnetism, Eq.~\eqref{eq:gauss-b}, gives
 \(\nabla\cdot\mathbf B=0\). A divergence-free field defined throughout
 space can be expressed as the curl of a \emph{vector potential}~\(\mathbf A\),
@@ -570,26 +584,7 @@ Faraday's law, Eq.~\eqref{eq:faraday}, gives
   (\nabla\times\mathbf A),\qquad
   \nabla\times\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)=0.
 \]
-At fixed \(t\), let \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\).
-Stokes' theorem states that
-\[
-  \oint_{\partial S}\mathbf F\cdot d\boldsymbol\ell
-  =\iint_S(\nabla\times\mathbf F)\cdot d\mathbf S.
-\]
-Here \(\nabla\times\mathbf F=0\) by Faraday's law, so both integrals
-vanish. Thus \(\mathbf F\) is conservative in our simply connected
-region. The \emph{gradient theorem} gives
-\[
-  \int_{\mathbf r_0}^{\mathbf r}\nabla\Phi\cdot d\boldsymbol\ell
-  =\Phi(\mathbf r,t)-\Phi(\mathbf r_0,t).
-\]
-We define the \emph{scalar potential} with the conventional minus sign,
-\[
-  \Phi(\mathbf r,t)-\Phi(\mathbf r_0,t)
-  =-\int_{\mathbf r_0}^{\mathbf r}
-  \left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)
-  \cdot d\boldsymbol\ell.
-\]
+
 Taking the gradient with respect to the upper endpoint gives
 \begin{equation}
   \boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
@@ -946,5 +941,33 @@ implication again gives
 This adds \(-\nabla(\partial\chi/\partial t)\) to the electric field
 if \(\Phi\) is held fixed. Choosing \(\Phi'=\Phi-\partial\chi/\partial t\)
 cancels that term and recovers Eq.~\eqref{eq:gauge-change}.
+
+\section{to use later}
+
+At fixed \(t\), let \(\mathbf F=\mathbf E+\partial\mathbf A/\partial t\).
+Stokes' theorem states that
+\[
+\oint_{\partial S}\mathbf F\cdot d\boldsymbol\ell
+=\iint_S(\nabla\times\mathbf F)\cdot d\mathbf S.
+\]
+Here \(\nabla\times\mathbf F=0\) by Faraday's law, so both integrals
+vanish. Thus \(\mathbf F\) is conservative in our simply connected
+region. The \emph{gradient theorem} gives
+\[
+\int_{\mathbf r_0}^{\mathbf r}\nabla\Phi\cdot d\boldsymbol\ell
+=\Phi(\mathbf r,t)-\Phi(\mathbf r_0,t).
+\]
+We define the \emph{scalar potential} with the conventional minus sign,
+\[
+\Phi(\mathbf r,t)-\Phi(\mathbf r_0,t)
+=-\int_{\mathbf r_0}^{\mathbf r}
+\left(\mathbf E+\frac{\partial\mathbf A}{\partial t}\right)
+\cdot d\boldsymbol\ell.
+\]
+Taking the gradient with respect to the upper endpoint gives
+\begin{equation}
+	\boxed{\mathbf E=-\nabla\Phi-\frac{\partial\mathbf A}{\partial t}.}
+	\label{eq:electric-potential}
+\end{equation}
 
 \end{document}
